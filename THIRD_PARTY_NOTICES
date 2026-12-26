@@ -7,7 +7,7 @@ each under its own licence, so the package as a whole is under
 MIT AND BSD-2-Clause AND BSD-3-Clause AND MPL-2.0 AND LGPL-2.1-or-later AND
 Graphics-Gems.
 Section 5 gives the terms of the bundled rotamer library, and section 6
-credits legacy MCPU, from which the mcpu08 parameters come.
+credits legacy MCPU, from which the mcpu07 parameters come.
 
   1. xdrfile                                   BSD-2-Clause; Sun RPC legend
   2. pybind11                                  BSD-3-Clause
@@ -188,8 +188,8 @@ authors, editors, publishers, or webmasters - are to be held responsible."
 5. Backbone-independent rotamer library
 ---------------------------------------
 
-bbind02.May.lib, in pymcpu/data/params/mcpu08/constants/ (and, in a source
-checkout, src/pymcpu/parameters/pretrained/mcpu08/constants/), is the
+bbind02.May.lib, in pymcpu/data/params/mcpu07/constants/ (and, in a source
+checkout, src/pymcpu/parameters/pretrained/mcpu07/constants/), is the
 backbone-independent rotamer library of May 15, 2002, by Roland L. Dunbrack,
 Jr. (Fox Chase Cancer Center): its data rows as distributed, with the header
 removed and empty chi columns written as zeros, as in legacy MCPU's
@@ -227,7 +227,7 @@ Monte Carlo program of the Shakhnovich lab (Harvard University):
 
   https://shakhnovich.faculty.chemistry.harvard.edu/software/monte-carlo-protein-unfolding-mcpu
 
-The mcpu08 parameter tables (pymcpu/data/params/mcpu08/tables.npz) were
+The mcpu07 parameter tables (pymcpu/data/params/mcpu07/tables.npz) were
 converted from MCPU's configuration files. MCPU is described in
 
   J. S. Yang, W. W. Chen, J. Skolnick and E. I. Shakhnovich, All-atom ab

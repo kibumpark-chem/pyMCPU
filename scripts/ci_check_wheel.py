@@ -161,7 +161,7 @@ def _simulate() -> None:
 
     traj = md.load(str(default_example_pdb()))
     heavy = traj.atom_slice(traj.topology.select("not element H"))
-    ff = MCPUForceField(heavy, param_set="mcpu08")
+    ff = MCPUForceField(heavy, param_set="mcpu07")
     system = ff.create_system(heavy.topology)
     integ = mc.mcpu_core.Integrator(temperature=0.6, step_size_rad=0.1)
     integ.set_seed(42)

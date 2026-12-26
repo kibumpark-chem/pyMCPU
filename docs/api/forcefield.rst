@@ -3,11 +3,11 @@ Force fields
 
 A force field turns an MDTraj structure into a ``mcpu_core.System`` the
 engine can simulate: it brings the potentials (the energy terms), their
-parameters, and the atom order they need. pyMCPU has one, ``mcpu08`` (alias
+parameters, and the atom order they need. pyMCPU has one, ``mcpu07`` (alias
 ``mcpu``), built by :class:`~pymcpu.MCPUForceField`: all-atom, with the five
 MCPU knowledge-based potentials.
 
-A config names it with ``forcefield:`` (default ``mcpu08``) and passes
+A config names it with ``forcefield:`` (default ``mcpu07``) and passes
 constructor arguments in ``forcefield_options:``. ``mcpu run``, the
 :doc:`sampling` drivers and an :doc:`EngineSession <../integrating_pymcpu>`
 all build it through :func:`pymcpu.forcefields.load_forcefield`; an unknown
@@ -16,11 +16,11 @@ name fails when the config is loaded. A force field follows
 
 .. autofunction:: pymcpu.forcefields.load_forcefield
 
-MCPUForceField (mcpu08)
+MCPUForceField (mcpu07)
 =======================
 
-:class:`~pymcpu.MCPUForceField` builds the mcpu08 force field from a
-structure. The constructor loads its parameter set (mcpu08 unless
+:class:`~pymcpu.MCPUForceField` builds the mcpu07 force field from a
+structure. The constructor loads its parameter set (mcpu07 unless
 ``param_set`` names another, see `The mcpu26 parameter set`_), renames
 protonation variants to the standard residues, checks the structure, and
 puts the atoms in the order the engine works in.
@@ -37,7 +37,7 @@ many times as you need.
    traj = md.load(str(default_example_pdb()))
    heavy = traj.atom_slice(traj.topology.select("not element H"))
 
-   ff = mc.MCPUForceField(heavy, param_set="mcpu08")
+   ff = mc.MCPUForceField(heavy, param_set="mcpu07")
    system = ff.create_system(heavy.topology)
 
    # Engine coordinates: Å, shape (3, n_atoms), float32.
@@ -115,10 +115,10 @@ so the first frame goes in as
 ``(ff.coords[0] * 10.0).T.astype(np.float32)``. A structure far from the
 origin runs in a shifted frame; see :ref:`context-frame`.
 
-The mcpu08 terms and weights
+The mcpu07 terms and weights
 ----------------------------
 
-:meth:`~pymcpu.MCPUForceField.create_system` adds the five mcpu08 potentials
+:meth:`~pymcpu.MCPUForceField.create_system` adds the five mcpu07 potentials
 to a new system, one per energy group, and installs the default rotamer
 library (see `Rotamer libraries`_). Each group's energy is multiplied by its
 weight:
@@ -141,7 +141,7 @@ weight multiplies it into its table (see `A parameter set's own defaults`_).
 Within the hydrogen-bond term, a bond between residues more than four apart
 is multiplied by the sheet factor ``hbond_beta_favor``. A force field that
 is not given one takes the parameter set's own, or 2.0 when the set gives
-none, as for mcpu08. Legacy MCPU compiled 3.0 (``beta_favor`` in its
+none, as for mcpu07. Legacy MCPU compiled 3.0 (``beta_favor`` in its
 ``define.h``); ``MCPUForceField(..., hbond_beta_favor=3.0)``, or
 ``forcefield_options: {hbond_beta_favor: 3.0}`` in a config, scores hydrogen
 bonds as it did, whatever the set says. Bonds four apart, the helical ones,
@@ -159,8 +159,8 @@ Two atoms that can clash may come no closer than a hard core, a factor times
 the sum of their radii; a move that would put them closer is rejected. Three
 options set it. ``clash_alpha`` and ``clash_bond_exclusion`` default to the
 parameter set's own (its ``constants/paramset.json``, see
-`A parameter set's own defaults`_), else mcpu08's, and
-``clash_start_exemption`` to mcpu08's. A value given explicitly wins.
+`A parameter set's own defaults`_), else mcpu07's, and
+``clash_start_exemption`` to mcpu07's. A value given explicitly wins.
 Checkpoints record the values a run used, so it resumes only with the values
 it started with.
 
@@ -170,7 +170,7 @@ it started with.
 - ``clash_bond_exclusion`` (the set's own, else 0; mcpu26 gives 3): 1, 2 or 3
   leaves out of the clash check every pair at most that many covalent bonds
   apart, by the residue templates and the start structure's disulfide bridges
-  (two CYS SG atoms under 2.5 Å apart). mcpu08's rules already leave out bonded pairs, but not all pairs
+  (two CYS SG atoms under 2.5 Å apart). mcpu07's rules already leave out bonded pairs, but not all pairs
   two or three bonds apart, whose distance a bond angle or one torsion sets.
   A bridge the start structure lacks is not counted; at ``clash_alpha`` 0.85
   its CB-SG pairs, about 3.0 Å apart in a bridge, are inside the hard core.
@@ -201,7 +201,7 @@ A parameter set's own defaults
 ------------------------------
 
 A parameter folder can describe its set in ``constants/paramset.json``
-(format ``pymcpu-paramset/1``; mcpu08 has none):
+(format ``pymcpu-paramset/1``; mcpu07 has none):
 
 - its ``name``, and optionally a ``description``. A force field refuses a
   folder whose manifest names a registered set (one of
@@ -248,7 +248,7 @@ wheel as from a checkout or ``MCPU_PARAMS_DIR``.
 The mcpu26 parameter set
 ------------------------
 
-pyMCPU ships a second parameter set, ``mcpu26`` (legacy form): mcpu08's
+pyMCPU ships a second parameter set, ``mcpu26`` (legacy form): mcpu07's
 energy function, with its tables re-estimated from PISCES 2026 and its weights
 fitted on the folding landscapes of natural domains from Tsuboyama et al.
 (2023), then folded into the tables. Name it with ``param_set``:
@@ -263,7 +263,7 @@ fitted on the folding landscapes of natural domains from Tsuboyama et al.
 field uses when it is given none, and records the weights folded into its
 tables (``mu`` 1.058, ``bb_torsion`` 0.820, ``sc_torsion`` 0.184, ``hbond``
 1.158, ``aromatic`` 0.863) and the md5 of each table. A folder of the set
-without that file is incomplete. Its constants are mcpu08's. Its tables are
+without that file is incomplete. Its constants are mcpu07's. Its tables are
 in ``mcpu26_params/``, not ``mcpu_params/``, so a folder of one set given for
 the other, as ``MCPU_PARAMS_DIR`` or ``param_dir``, fails.
 
@@ -274,11 +274,11 @@ overlaps were exempt in runs and penalised when a start structure was relaxed
 (``clash_start_exemption``, which a run chooses, not the set).
 
 Its overall scale, which sets its temperature units, was chosen so that the
-median melting temperature of ten training domains matches mcpu08's. Single
+median melting temperature of ten training domains matches mcpu07's. Single
 proteins differ: on 17 small domains, a domain's melting temperature under
-mcpu26 was 0.80 to 1.25 times its value under mcpu08, and typically about 7 %
+mcpu26 was 0.80 to 1.25 times its value under mcpu07, and typically about 7 %
 lower. Check a protein's melting temperature under mcpu26 before reusing a
-temperature chosen for mcpu08.
+temperature chosen for mcpu07.
 
 Attributes
 ----------
@@ -369,7 +369,7 @@ Set during construction and safe to read:
 
    Pairs at most this many covalent bonds apart cannot clash: the argument,
    or, when that is None, the parameter set's own, else 0, which keeps
-   mcpu08's rules.
+   mcpu07's rules.
 
 .. py:attribute:: pymcpu.MCPUForceField.clash_start_exemption
    :type: bool
@@ -393,7 +393,7 @@ Set during construction and safe to read:
    :type: pathlib.Path
 
    Resolved parameter root, laid out as ``param_set``: ``constants/`` and
-   the set's table folder (``mcpu_params/`` for mcpu08, ``mcpu26_params/``
+   the set's table folder (``mcpu_params/`` for mcpu07, ``mcpu26_params/``
    for mcpu26).
 
 .. py:attribute:: pymcpu.MCPUForceField.paramset_manifest
@@ -401,7 +401,7 @@ Set during construction and safe to read:
 
    The checked contents of the folder's ``constants/paramset.json``
    (:func:`~pymcpu.params.load_paramset_manifest`), or ``None`` when it has
-   none, as for mcpu08.
+   none, as for mcpu07.
 
 The constructor arguments ``param_set``, ``virtual_amide_h``,
 ``compute_dssp``, ``dssp_coil_state`` and ``allow_provisional_rama`` are kept

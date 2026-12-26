@@ -1,13 +1,13 @@
 """The mcpu26 parameter set: what it ships and how it loads.
 
-mcpu26 (legacy form) is mcpu08's energy function with tables re-estimated
+mcpu26 (legacy form) is mcpu07's energy function with tables re-estimated
 from PISCES 2026 and the fitted weights folded into them. Its tables decode
 to exactly the files the builder wrote (their md5s are pinned below, from the
-builder's ``MD5SUMS``), its constants are byte copies of mcpu08's, and its
+builder's ``MD5SUMS``), its constants are byte copies of mcpu07's, and its
 ``constants/paramset.json`` gives its sheet factor and the hard core its
 weights were fitted with, which a force field takes when it is given none.
 Its tables live in ``mcpu26_params/``, so a folder of
-mcpu08's given for it fails loudly, as one of its own given for mcpu08 does.
+mcpu07's given for it fails loudly, as one of its own given for mcpu07 does.
 """
 
 from __future__ import annotations
@@ -115,13 +115,13 @@ def test_the_manifest_records_the_fit() -> None:
     }
 
 
-def test_the_constants_are_mcpu08s() -> None:
-    """``rotamer_builder`` reads mcpu08's packaged template and rotamer library
+def test_the_constants_are_mcpu07s() -> None:
+    """``rotamer_builder`` reads mcpu07's packaged template and rotamer library
     whatever the set is, so mcpu26 must ship byte copies of them; the other
-    constants are mcpu08's too."""
-    assert constants_files("mcpu26") == constants_files("mcpu08")
+    constants are mcpu07's too."""
+    assert constants_files("mcpu26") == constants_files("mcpu07")
     for rel in constants_files("mcpu26"):
-        assert (_PACKAGE / "mcpu26" / rel).read_bytes() == (_PACKAGE / "mcpu08" / rel).read_bytes(), rel
+        assert (_PACKAGE / "mcpu26" / rel).read_bytes() == (_PACKAGE / "mcpu07" / rel).read_bytes(), rel
 
 
 # --- how it loads ---
@@ -142,7 +142,7 @@ def test_load_forcefield_takes_the_sets_sheet_factor() -> None:
     assert load_forcefield(pdb, param_set="mcpu26").hbond_beta_favor == BETA_FAVOR
     assert load_forcefield(pdb, param_set="mcpu26",
                            options={"hbond_beta_favor": 2.5}).hbond_beta_favor == 2.5
-    # mcpu08 keeps its own: no manifest, 2.0.
+    # mcpu07 keeps its own: no manifest, 2.0.
     assert load_forcefield(pdb).hbond_beta_favor == 2.0
 
 
@@ -160,13 +160,13 @@ def test_a_force_field_takes_the_hard_core_the_set_was_fitted_with(heavy) -> Non
     assert _hard_core(MCPUForceField(heavy, param_set="mcpu26", clash_alpha=0.8)) == (0.8, 3, True)
     assert _hard_core(MCPUForceField(heavy, param_set="mcpu26",
                                      clash_start_exemption=False)) == (*HARD_CORE, False)
-    # mcpu08 has no manifest: its own hard core.
+    # mcpu07 has no manifest: its own hard core.
     assert _hard_core(MCPUForceField(heavy)) == (0.75, 0, True)
 
 
 def test_mcpu26_scores_with_its_own_tables(heavy) -> None:
     """The structure's contact energy differs between the two sets: a force
-    field of mcpu26 reads mcpu26's tables, not mcpu08's."""
+    field of mcpu26 reads mcpu26's tables, not mcpu07's."""
     def energies(ff):
         context = mcpu_core.Context(ff.create_system(heavy.topology))
         context.set_positions((ff.coords[0] * 10.0).T.astype(np.float32))
@@ -188,10 +188,10 @@ def _linked(root: Path, set_name: str) -> Path:
     return root
 
 
-def test_an_mcpu08_params_dir_given_for_mcpu26_fails_loudly(heavy, tmp_path, monkeypatch) -> None:
+def test_an_mcpu07_params_dir_given_for_mcpu26_fails_loudly(heavy, tmp_path, monkeypatch) -> None:
     monkeypatch.delenv("MCPU_PARAMS_DIR", raising=False)
-    mcpu08 = _linked(tmp_path / "mcpu08", "mcpu08")
-    monkeypatch.setenv("MCPU_PARAMS_DIR", str(mcpu08))
+    mcpu07 = _linked(tmp_path / "mcpu07", "mcpu07")
+    monkeypatch.setenv("MCPU_PARAMS_DIR", str(mcpu07))
     with pytest.raises(ParamsError) as refused:
         ensure_params("mcpu26")
     message = str(refused.value)
@@ -202,25 +202,25 @@ def test_an_mcpu08_params_dir_given_for_mcpu26_fails_loudly(heavy, tmp_path, mon
         MCPUForceField(heavy, param_set="mcpu26")
     # Given as param_dir, the force field names the first file it lacks.
     with pytest.raises(FileNotFoundError, match=r"Expected at: .*/mcpu26_params/mu_potentials\.bin"):
-        MCPUForceField(heavy, param_set="mcpu26", param_dir=str(mcpu08))
+        MCPUForceField(heavy, param_set="mcpu26", param_dir=str(mcpu07))
 
 
-def test_an_mcpu26_params_dir_given_for_mcpu08_fails_loudly(heavy, tmp_path, monkeypatch) -> None:
+def test_an_mcpu26_params_dir_given_for_mcpu07_fails_loudly(heavy, tmp_path, monkeypatch) -> None:
     monkeypatch.delenv("MCPU_PARAMS_DIR", raising=False)
     mcpu26 = _linked(tmp_path / "mcpu26", "mcpu26")
     monkeypatch.setenv("MCPU_PARAMS_DIR", str(mcpu26))
     with pytest.raises(ParamsError) as refused:
-        ensure_params("mcpu08")
-    for rel in table_layout("mcpu08").values():
+        ensure_params("mcpu07")
+    for rel in table_layout("mcpu07").values():
         assert rel in str(refused.value)
     # Given as param_dir, its manifest names its set before any table is read.
     with pytest.raises(ValueError, match="describes parameter set 'mcpu26', but the folder was "
-                                         "loaded as parameter set 'mcpu08'"):
+                                         "loaded as parameter set 'mcpu07'"):
         MCPUForceField(heavy, param_dir=str(mcpu26))
 
 
 def test_an_mcpu26_folder_without_its_manifest_is_incomplete(heavy, tmp_path, monkeypatch) -> None:
-    """Without its manifest the set would load with mcpu08's sheet factor, so
+    """Without its manifest the set would load with mcpu07's sheet factor, so
     the layout requires it."""
     monkeypatch.delenv("MCPU_PARAMS_DIR", raising=False)
     folder = _linked(tmp_path / "f", "mcpu26")

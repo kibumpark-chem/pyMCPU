@@ -1,9 +1,9 @@
 """Parameter folders for the parameter-set tests.
 
-``linked_param_folder`` links mcpu08's files into a new folder: the same
+``linked_param_folder`` links mcpu07's files into a new folder: the same
 files in another place, so the same signature. ``changed_param_folder`` does
 the same with one table changed, so another signature.
-``register_set_like_mcpu08`` registers a second parameter set with mcpu08's
+``register_set_like_mcpu07`` registers a second parameter set with mcpu07's
 layout for one test, so a run can use another set name.
 """
 
@@ -22,9 +22,9 @@ CHANGED_TABLE = "mcpu_params/aromatic_potentials.bin"
 
 
 def linked_param_folder(root: Path) -> Path:
-    """A folder that links every mcpu08 file the set's layout names."""
-    src = Path(params.ensure_params("mcpu08"))
-    for rel in params.signed_files("mcpu08"):
+    """A folder that links every mcpu07 file the set's layout names."""
+    src = Path(params.ensure_params("mcpu07"))
+    for rel in params.signed_files("mcpu07"):
         if (src / rel).is_file():
             (root / rel).parent.mkdir(parents=True, exist_ok=True)
             (root / rel).symlink_to(src / rel)
@@ -43,11 +43,11 @@ def changed_param_folder(root: Path) -> Path:
     return root
 
 
-def register_set_like_mcpu08(monkeypatch: pytest.MonkeyPatch, name: str = "mcpu08_copy") -> str:
-    """Register ``name``, a set with mcpu08's layout and no tables of its own
+def register_set_like_mcpu07(monkeypatch: pytest.MonkeyPatch, name: str = "mcpu07_copy") -> str:
+    """Register ``name``, a set with mcpu07's layout and no tables of its own
     (pass ``param_dir``), until the test ends."""
     registry = copy.deepcopy(params._load_registry())
-    entry = copy.deepcopy(registry["sets"]["mcpu08"])
+    entry = copy.deepcopy(registry["sets"]["mcpu07"])
     entry.pop("local_source", None)
     registry["sets"][name] = entry
     monkeypatch.setattr(params, "_load_registry", lambda: registry)

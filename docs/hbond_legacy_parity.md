@@ -26,7 +26,7 @@ through the compiled engine, via `tests/legacy_parity/framework.py`'s
 `LegacyReference`/`assert_legacy_parity`.
 
 Every comparison here uses legacy's sheet factor, `beta_favor` 3.0. pyMCPU's
-mcpu08 default is 2.0 (see "The sheet factor: legacy 3, default 2" below), so
+mcpu07 default is 2.0 (see "The sheet factor: legacy 3, default 2" below), so
 the parity test builds its force field with `hbond_beta_favor=3.0`.
 
 ## Ablation ladder
@@ -147,7 +147,7 @@ populated from residue name via the same alphabetical order as legacy's
 Legacy compiles `beta_favor` into the binary (`define.h`:
 `#define beta_favor 3.0 // MODIFY THIS for FACTOR`). In pyMCPU it is a
 constructor argument of `HBondPotential` (`beta_favor`), fixed for the term's
-lifetime, and mcpu08 sets it to 2.0 (`HBondPotential::kDefaultBetaFavor`;
+lifetime, and mcpu07 sets it to 2.0 (`HBondPotential::kDefaultBetaFavor`;
 `kLegacyBetaFavor` is 3.0). Pairs four apart are not scaled, so only bonds
 between residues more than four apart are weaker than in legacy, by a third.
 On the native structures the weighted H-bond energy changes from

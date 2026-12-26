@@ -522,11 +522,11 @@ def configure_integrator(
 class SimulationConfig:
     mode: Mode
     pdb: str
-    param_set: str = "mcpu08"
+    param_set: str = "mcpu07"
     param_dir: str | None = None
-    #: Which force field to build: "mcpu08" (all-atom MCPU, the default; alias
+    #: Which force field to build: "mcpu07" (all-atom MCPU, the default; alias
     #: "mcpu"). See pymcpu.forcefields.available_forcefields().
-    forcefield: str = "mcpu08"
+    forcefield: str = "mcpu07"
     #: Constructor arguments for that force field, passed through rather than
     #: flattened into one schema shared by every force field. Unknown keys
     #: raise at build time.
@@ -584,11 +584,11 @@ class EngineSpec:
 
     pdb: str
     cv: tuple[dict, ...] = ()
-    param_set: str = "mcpu08"
+    param_set: str = "mcpu07"
     param_dir: str | None = None
-    #: Which force field to build: "mcpu08" (all-atom MCPU, the default; alias
+    #: Which force field to build: "mcpu07" (all-atom MCPU, the default; alias
     #: "mcpu"). See pymcpu.forcefields.available_forcefields().
-    forcefield: str = "mcpu08"
+    forcefield: str = "mcpu07"
     #: Constructor arguments for that force field, passed through rather than
     #: flattened into one schema shared by every force field. Unknown keys
     #: raise at build time.
@@ -788,9 +788,9 @@ def config_from_dict(data: Mapping[str, Any]) -> SimulationConfig:
     return SimulationConfig(
         mode=mode,
         pdb=str(data["pdb"]),
-        param_set=str(data.get("param_set", "mcpu08")),
+        param_set=str(data.get("param_set", "mcpu07")),
         param_dir=data.get("param_dir"),
-        forcefield=str(data.get("forcefield", "mcpu08")),
+        forcefield=str(data.get("forcefield", "mcpu07")),
         forcefield_options=dict(data.get("forcefield_options") or {}),
         reference_pdb=data.get("reference_pdb"),
         integrator=integrator,
@@ -1299,9 +1299,9 @@ def yaml_dict_to_config(
     return SimulationConfig(
         mode=mode,
         pdb=str(data["pdb"]),
-        param_set=str(data.get("param_set", "mcpu08")),
+        param_set=str(data.get("param_set", "mcpu07")),
         param_dir=data.get("param_dir"),
-        forcefield=str(data.get("forcefield", "mcpu08")),
+        forcefield=str(data.get("forcefield", "mcpu07")),
         forcefield_options=dict(data.get("forcefield_options") or {}),
         reference_pdb=data.get("reference_pdb"),
         integrator=integrator,

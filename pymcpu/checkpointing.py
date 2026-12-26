@@ -26,13 +26,13 @@ logger = logging.getLogger(__name__)
 # protein with glycine have one extra atom per glycine and are rejected on
 # resume by checkpoint_layout_error.
 # 3: the fields of version 2, written when the checkpoint records parameter
-# files other than the mcpu08 files pyMCPU 0.1.0 shipped
+# files other than the mcpu07 files pyMCPU 0.1.0 shipped
 # (checkpoint_format_version). A pyMCPU that reads at most version 2 ignores
-# the parameter record, so it would resume such a run under its own mcpu08;
+# the parameter record, so it would resume such a run under its own legacy set;
 # it refuses a version 3 file as newer than it understands.
 # 4: the fields of version 3, written when the force field's clash options
-# are not mcpu08's (LEGACY_CLASH_OPTIONS). A pyMCPU that reads at most
-# version 3 ignores them, so it would resume such a run with mcpu08's hard
+# are not mcpu07's (LEGACY_CLASH_OPTIONS). A pyMCPU that reads at most
+# version 3 ignores them, so it would resume such a run with mcpu07's hard
 # core; it refuses a version 4 file. This is the newest version this pyMCPU
 # reads.
 CHECKPOINT_FORMAT_VERSION = 4
@@ -84,7 +84,7 @@ class CheckpointState:
     reference_pdb: str = ""
     #: Registered name of the force field the run was built with. Empty in
     #: checkpoints written before it was recorded; those runs could only
-    #: build mcpu08, so that is what an empty value means on resume.
+    #: build mcpu07, so that is what an empty value means on resume.
     forcefield: str = ""
     #: The force field's hydrogen-bond sheet factor (``hbond_beta_favor``);
     #: None for a force field without one, and in checkpoints written before
@@ -96,7 +96,7 @@ class CheckpointState:
     rotamer_library: str = ""
     #: The parameter set the force field was built from
     #: (MCPUForceField.param_set). Empty for a force field without one, and
-    #: in checkpoints written before it was recorded, which count as mcpu08.
+    #: in checkpoints written before it was recorded, which count as mcpu07.
     #: Keyword-only, like the next two, so the fields before and after them
     #: keep the positional order they had before these were added.
     param_set: str = field(default="", kw_only=True)
@@ -110,7 +110,7 @@ class CheckpointState:
     #: The force field's hard core (MCPUForceField's clash_alpha,
     #: clash_bond_exclusion and clash_start_exemption). None for a force
     #: field without them, and in checkpoints written before they were
-    #: recorded, whose builds all used mcpu08's (LEGACY_CLASH_OPTIONS).
+    #: recorded, whose builds all used mcpu07's (LEGACY_CLASH_OPTIONS).
     #: Keyword-only, like the parameter-set fields.
     clash_alpha: float | None = field(default=None, kw_only=True)
     clash_bond_exclusion: int | None = field(default=None, kw_only=True)
@@ -455,11 +455,11 @@ def checkpoint_forcefield_error(
     built with ``current``, or None.
 
     Checked before the atom layout, whose message would otherwise blame an
-    older pyMCPU. Aliases of one force field ("mcpu" and "mcpu08") match.
+    older pyMCPU. Aliases of one force field ("mcpu" and "mcpu07") match.
     """
     from pymcpu.forcefields import get_forcefield
 
-    saved_name = saved or "mcpu08"
+    saved_name = saved or "mcpu07"
     try:
         same = get_forcefield(saved_name) is get_forcefield(current)
     except ValueError:
@@ -476,11 +476,11 @@ def checkpoint_forcefield_error(
 
 #: The parameter set a checkpoint written before param_set was recorded
 #: counts as: those builds shipped no other.
-LEGACY_PARAM_SET = "mcpu08"
+LEGACY_PARAM_SET = "mcpu07"
 
-#: param_signature of the mcpu08 files pyMCPU 0.1.0 shipped, wherever they
+#: param_signature of the mcpu07 files pyMCPU 0.1.0 shipped, wherever they
 #: are: the tables its wheel decodes, its raw tree, and any copy of them.
-SHIPPED_MCPU08_SIGNATURE = "615479a19e4e2a80d89278c8898a762afe558bb2d644cfc5382e61a94a73fc90"
+SHIPPED_MCPU07_SIGNATURE = "615479a19e4e2a80d89278c8898a762afe558bb2d644cfc5382e61a94a73fc90"
 
 
 def checkpoint_format_version(
@@ -489,21 +489,24 @@ def checkpoint_format_version(
     """The format version a checkpoint of a run is written in, from the
     run's :func:`param_set_record` and :func:`clash_options_record`.
 
-    4 when the force field's clash options are not mcpu08's: a pyMCPU that
+    4 when the force field's clash options are not mcpu07's: a pyMCPU that
     reads at most version 3 cannot check them, and refuses the file instead
-    of resuming it with mcpu08's hard core. Otherwise 3 when the run's
-    parameter files are not the mcpu08 files pyMCPU 0.1.0 shipped (another
-    set, or mcpu08 with other files): a pyMCPU that reads at most version 2
+    of resuming it with mcpu07's hard core. Otherwise 3 when the run's
+    parameter files are not the mcpu07 files pyMCPU 0.1.0 shipped (another
+    set, or mcpu07 with other files): a pyMCPU that reads at most version 2
     cannot check them, and refuses the file instead of resuming it under its
-    own mcpu08. 2 for the shipped mcpu08 files and for a force field without
-    a parameter set, which older pyMCPU resume as before.
+    own legacy set. 2 for the shipped mcpu07 files and for a force field
+    without a parameter set. Every older pyMCPU predates the rename to mcpu07
+    and knows the force field by its earlier name, so it refuses such a
+    checkpoint when it records the name mcpu07 (the default), and resumes one
+    that records the alias mcpu as before.
     """
     if clash and not clash_options_are_legacy(clash):
         return 4
     param_set = record.get("param_set") or ""
     if not param_set or (
         param_set == LEGACY_PARAM_SET
-        and record.get("param_signature") == SHIPPED_MCPU08_SIGNATURE
+        and record.get("param_signature") == SHIPPED_MCPU07_SIGNATURE
     ):
         return 2
     return 3
@@ -517,7 +520,7 @@ def param_set_record(forcefield: Any, *, sign: bool = True) -> dict[str, str]:
     field without a parameter set.
 
     Taking the signature reads every parameter file in full the first time a
-    process asks for it (0.7 GB for mcpu08: about 1.7 s from the page cache,
+    process asks for it (0.7 GB for mcpu07: about 1.7 s from the page cache,
     up to 45 s from a home directory when the files are not cached), so the
     runners take the record only when they first save or resume a
     checkpoint, and the MPI replica exchange then takes it on rank 0 and
@@ -560,8 +563,8 @@ def checkpoint_param_set_error(
     with the same signature, so the same tables and constants; where the
     folder is does not matter. A force field without a parameter set is not
     checked. A checkpoint written before parameter sets were recorded counts
-    as mcpu08, the only set of those builds, and its files cannot be checked:
-    resuming one under mcpu08 logs one warning that says so. Checked after
+    as mcpu07, the only set of those builds, and its files cannot be checked:
+    resuming one under mcpu07 logs one warning that says so. Checked after
     the force field and before the atom layout, which the parameter set's
     residue templates decide.
     """
@@ -648,7 +651,7 @@ def checkpoint_beta_favor_error(
     )
 
 
-#: The clash options of mcpu08, the only ones builds had before they were
+#: The clash options of mcpu07, the only ones builds had before they were
 #: recorded: what a checkpoint without them counts as.
 LEGACY_CLASH_OPTIONS: dict[str, Any] = {
     "clash_alpha": 0.75,
@@ -684,7 +687,7 @@ def _shown_clash_option(key: str, value: Any) -> str:
 
 def clash_options_are_legacy(clash: dict[str, Any]) -> bool:
     """True when every option in a :func:`clash_options_record` is
-    mcpu08's or None."""
+    mcpu07's or None."""
     return all(
         value is None or _same_clash_option(key, value, LEGACY_CLASH_OPTIONS[key])
         for key, value in clash.items()
@@ -702,7 +705,7 @@ def checkpoint_clash_options_error(
 
     The options are part of the energy function, like the sheet factor, so
     a run resumes only with the values its checkpoint was written with. A
-    checkpoint without them was written by a build that used mcpu08's
+    checkpoint without them was written by a build that used mcpu07's
     (:data:`LEGACY_CLASH_OPTIONS`); an option the force field does not have
     (None) is not checked. Checked after the sheet factor.
     """

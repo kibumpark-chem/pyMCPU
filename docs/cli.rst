@@ -34,7 +34,7 @@ home directory:
 
 .. code-block:: bash
 
-   export MCPU_PARAMS_DIR="$(mcpu materialize-params --set mcpu08)"
+   export MCPU_PARAMS_DIR="$(mcpu materialize-params --set mcpu07)"
    mpirun -n 32 python my_remd_run.py
 
 The command always unpacks the shipped copy, even when an earlier step of the
@@ -46,7 +46,7 @@ a new directory, and running the command again is quick.
 
 .. option:: --set SET
 
-   Parameter set name: ``mcpu08`` (the default) or ``mcpu26``.
+   Parameter set name: ``mcpu07`` (the default) or ``mcpu26``.
 
 .. option:: --timeout SECONDS
 

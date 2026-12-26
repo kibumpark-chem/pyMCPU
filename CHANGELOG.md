@@ -11,37 +11,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **The mcpu26 parameter set** (`MCPUForceField(..., param_set="mcpu26")`,
   `param_set: mcpu26` in a config, `mcpu materialize-params --set mcpu26`):
-  mcpu26 in its legacy form, mcpu08's energy function with its tables
+  mcpu26 in its legacy form, mcpu07's energy function with its tables
   re-estimated from PISCES 2026 and the weights of a landscape fit on natural
   Tsuboyama domains folded into them. It ships as a compact archive
   (`pymcpu/data/params/mcpu26/tables.npz`, 7.8 MiB: the folded weights make
-  its tables float32, not integers) next to byte copies of mcpu08's constants
+  its tables float32, not integers) next to byte copies of mcpu07's constants
   and its own `constants/paramset.json`. The manifest gives the set's sheet
   factor, 2.3993940353393555, which a force field uses when it is given none,
   and records the folded weights and the md5 of each table; the set's layout
   requires it, so a folder of mcpu26's tables without it is incomplete instead
-  of loading with mcpu08's factor. The tables live in `mcpu26_params/`, so a
-  folder of mcpu08's given for mcpu26 (`MCPU_PARAMS_DIR`, `param_dir`) fails,
-  as does one of mcpu26's given for mcpu08. Its weights were fitted with
+  of loading with mcpu07's factor. The tables live in `mcpu26_params/`, so a
+  folder of mcpu07's given for mcpu26 (`MCPU_PARAMS_DIR`, `param_dir`) fails,
+  as does one of mcpu26's given for mcpu07. Its weights were fitted with
   `clash_alpha` 0.85 and `clash_bond_exclusion` 3, which its manifest gives
-  as the set's own (see Changed). Its overall scale matches mcpu08's median
+  as the set's own (see Changed). Its overall scale matches mcpu07's median
   melting temperature over ten training domains; single proteins differ (see
   "The mcpu26 parameter set" in the API docs). The raw tables are
-  gitignored like mcpu08's. `pymcpu.params.available_sets()` lists the
+  gitignored like mcpu07's. `pymcpu.params.available_sets()` lists the
   registered sets, and `scripts/encode_params.py` takes `--src` and `--out`
   from `--set` when they are not given.
 - **Clash options** for `MCPUForceField` (`forcefield_options`):
   `clash_alpha`, the hard-core factor (0.75; the contact cutoff stays at
   1.35 radius sums); `clash_bond_exclusion`, which leaves pairs up to 1, 2
   or 3 covalent bonds apart out of the clash check, a disulfide bridge of the
-  start structure counting as a bond (0: mcpu08's rules); and
+  start structure counting as a bond (0: mcpu07's rules); and
   `clash_start_exemption`, which when false penalises the pairs already
   inside the hard core in the start structure (1000 each in the raw `mu`
   energy) instead of exempting them for the whole run, so a cold run
   removes those its moves can reach (`pymcpu.simulation.start_overlaps` and
   `MuPotential.count_start_overlaps` count the rest). The defaults build the
   same engine as before. Checkpoints record the three options and refuse a
-  resume with others; a checkpoint of options other than mcpu08's is format
+  resume with others; a checkpoint of options other than mcpu07's is format
   version 4.
 - **Checkpoints record the parameter set and refuse a resume under another
   one.** A run started with one parameter folder used to resume silently with
@@ -56,19 +56,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   one folder reached through a link counts as itself, so the error does not
   send a resume back to the folder whose files changed. The same files in
   another folder resume. A
-  checkpoint written before these fields counts as mcpu08 and resumes under it
+  checkpoint written before these fields counts as mcpu07 and resumes under it
   with a one-line warning, as its files cannot be checked. Folding, replica
   exchange and MPI replica exchange all check it. A checkpoint of parameter
-  files other than the mcpu08 files 0.1.0 shipped is written as format
+  files other than the mcpu07 files 0.1.0 shipped is written as format
   version 3, which pyMCPU 0.1.0 refuses as newer than it understands instead
-  of resuming it under its own mcpu08; other checkpoints stay at version 2,
+  of resuming it under its own legacy set; other checkpoints stay at version 2,
   and this version reads both. The three new
   `CheckpointState` fields are keyword-only, so the other fields keep their
   positional order.
 - `MCPUForceField.param_signature` and `pymcpu.params.param_signature`.
   Taking a signature reads every parameter file in full, which a run
   otherwise does not (the tables are mapped, and only the parts a structure
-  needs are read): 0.7 GB for mcpu08, about 1.7 s when the files are in the
+  needs are read): 0.7 GB for mcpu07, about 1.7 s when the files are in the
   page cache, 2.5 to 4 s from network scratch and up to 45 s from a home
   directory when they are not. So it is taken only when needed: by the
   runners when they first save or resume a checkpoint (MPI replica exchange
@@ -94,7 +94,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   rank 0 alone, which sends its error to the others. Unknown or repeated keys and values of the wrong
   kind are refused with an error that names the file.
   `pymcpu.params.load_paramset_manifest` reads and checks it, and
-  `MCPUForceField.paramset_manifest` holds what the force field read. mcpu08
+  `MCPUForceField.paramset_manifest` holds what the force field read. mcpu07
   has none. The file ships with its set: `scripts/encode_params.py` copies it
   next to the table archive (and `--check` compares it), and a wheel install
   unpacks it with the tables, into a cache folder whose name covers it. So a
@@ -105,13 +105,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The legacy force field and its parameter set are named `mcpu07`**:
+  every earlier build, 0.1.0 included, called them `mcpu08`. The new name is
+  used everywhere: the `forcefield:` and `param_set:` config values,
+  `MCPUForceField(param_set=...)`, `mcpu materialize-params --set`,
+  `pymcpu/data/params/mcpu07/`, the folder the tables are decoded into under
+  `MCPU_CACHE_DIR` (so the first run decodes them again), and the C++
+  namespace `mcpu::forces::mcpu07`. The old name is not kept as an alias.
+  A config or call that gives it fails with an unknown-name error. A
+  checkpoint that recorded it does not resume, and a build that uses the
+  old name does not resume this version's checkpoints that record `mcpu07`
+  (the default); 0.1.0, which has no parameter check, still resumes one of
+  the shipped files that records the alias `mcpu`. The tables and
+  constants are unchanged, so their `param_signature` is the same and runs
+  are bit-identical. mcpu26's `constants/paramset.json` names mcpu07 in its
+  description too, which changes mcpu26's `param_signature` (its tables are
+  unchanged). An mcpu26 checkpoint from an earlier build therefore does not
+  resume either: one that recorded the default force field name is refused
+  for that name, and one that recorded the alias `mcpu` for its parameter
+  files. In a source checkout, git does not move the gitignored raw tables:
+  move `src/pymcpu/parameters/pretrained/mcpu08/mcpu_params/` (and
+  `protein_cache/`, if any) to `.../pretrained/mcpu07/` by hand, or the
+  bundled archive is used in their place.
 - **A parameter set's manifest can give its hard core**, `clash_alpha` and
   `clash_bond_exclusion`, resolved as `hbond_beta_favor` is:
   `MCPUForceField(clash_alpha=None, clash_bond_exclusion=None)` are the
-  defaults, and take the set's own, else mcpu08's 0.75 and 0; a value given as
+  defaults, and take the set's own, else mcpu07's 0.75 and 0; a value given as
   an argument or in `forcefield_options` always wins, and checkpoints record
   the values the run used. A set's weights hold for the hard core they were
-  fitted with: mcpu26's manifest gives 0.85 and 3. mcpu08 has no manifest, so
+  fitted with: mcpu26's manifest gives 0.85 and 3. mcpu07 has no manifest, so
   it runs as before. `clash_alpha: null` and `clash_bond_exclusion: null` in a
   config now ask for this default instead of being refused.
 - **A force field refuses a parameter folder whose `constants/paramset.json`
@@ -123,11 +145,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   check; without `set_name` it compares no name. A name no set is registered
   under, such as a research folder's own, is not compared: that folder loads
   as the `param_set` it is given for, with its manifest's defaults. 0.1.0 read
-  no manifest, so a folder laid out as mcpu08's whose manifest names another
-  registered set (mcpu26) loaded as mcpu08 there, and is now refused.
+  no manifest, so a folder laid out as mcpu07's whose manifest names another
+  registered set (mcpu26) loaded as mcpu07 there, and is now refused.
 - `MCPUForceField(hbond_beta_favor=None)` is the default: a force field
   given no factor takes its parameter set's, and 2.0 when the set gives none,
-  so mcpu08 runs as before. A factor given as an argument or in
+  so mcpu07 runs as before. A factor given as an argument or in
   `forcefield_options` always wins, and checkpoints record the factor the run
   used. `hbond_beta_favor: null` in a config now asks for this default
   instead of being refused. The README's physics defaults and the
@@ -161,7 +183,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   side-chain torsion energy reads each chi from its `chi_atoms` row, so a chi
   angle without its rows never changed and was scored at a placeholder
   angle, with no other sign. Every residue in the template is checked, not
-  only those in the structure. mcpu08's template passes, and loads as before.
+  only those in the structure. mcpu07's template passes, and loads as before.
 - **Placing coordinates measures the chi angles of the first and the last
   residue too.** `Context.set_positions` and the `Context.coords` setter,
   and through them a run's start, a checkpoint resume, a replica-exchange
@@ -180,7 +202,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 First public release. pyMCPU reimplements MCPU, the Shakhnovich lab's Monte
 Carlo protein folding program, as a C++ engine with a Python API. It ships
-one force field, `mcpu08`: legacy MCPU's energy function and parameter
+one force field, `mcpu07`: legacy MCPU's energy function and parameter
 tables, with a smaller hydrogen-bond sheet factor by default (see Sheet
 factor below). The KORP force field is not included, and the `mcpu26` force
 field is planned for 0.2.0. pyMCPU needs Linux on x86-64 and Python 3.12 or

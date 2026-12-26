@@ -152,7 +152,7 @@ def _bare_mpi_rex(system, checkpoint_dir: Path):
     rex = object.__new__(MPIReplicaExchange)  # only what _mpi_load_checkpoint reads
     rex.checkpoint_config = CheckpointConfig(checkpoint_dir=str(checkpoint_dir))
     rex.system = system
-    rex.forcefield_name = "mcpu08"
+    rex.forcefield_name = "mcpu07"
     rex.forcefield = SimpleNamespace(hbond_beta_favor=2.0)
     rex._param_record = param_set_record(rex.forcefield)  # no parameter set: not checked
     rex.move_settings = {"sidechain_move_mode": "rotamer_library"}

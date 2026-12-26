@@ -42,7 +42,7 @@ def _rel(path: Path) -> str:
 
 
 def test_no_fit_directory_includes_another_fits_header() -> None:
-    """The whole point of the layout: mcpu08 and mcpu26 never reach into each other."""
+    """The whole point of the layout: mcpu07 and mcpu26 never reach into each other."""
     tags = {d.name for d in _fit_dirs()}
     offenders = []
     for path in _sources():

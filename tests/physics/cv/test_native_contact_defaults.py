@@ -87,7 +87,7 @@ def test_the_entry_points_agree_on_the_contact_pairs() -> None:
     from pymcpu.forcefields import load_forcefield
 
     pdb = str(runners.default_example_pdb())
-    forcefield = load_forcefield(pdb, "mcpu08", None)
+    forcefield = load_forcefield(pdb, "mcpu07", None)
     ca = build_contact_atom_index(forcefield)
     bare = NativeContactsCV(ca, reference_contact_from_pdb(pdb))
     built = build_cv([{"type": "native_contacts_n", "reference_pdb": pdb}], forcefield).cv

@@ -4,7 +4,7 @@ Resolution order for ``ensure_params(set_name)``:
 
 1. ``MCPU_PARAMS_DIR`` — use as-is. It must hold every file the set's registry
    layout requires: ``constants/`` and the set's own table folder
-   (``mcpu_params/`` for mcpu08, ``mcpu26_params/`` for mcpu26), so a folder of
+   (``mcpu_params/`` for mcpu07, ``mcpu26_params/`` for mcpu26), so a folder of
    one set given for another fails.
 2. Dev tree ``local_source`` under the package (repo checkout).
 3. The compact archive shipped **inside the wheel**, decoded into the cache.
@@ -44,7 +44,7 @@ from typing import Any
 from pymcpu import PACKAGE_ROOT
 
 _REGISTRY_PATH = Path(PACKAGE_ROOT) / "data" / "params_registry.json"
-_DEFAULT_SET = "mcpu08"
+_DEFAULT_SET = "mcpu07"
 
 #: A parameter set's own description file. A folder need not have one; when
 #: it does, :func:`param_signature` covers it as it covers the tables, and
@@ -121,7 +121,7 @@ def _layout(set_name: str) -> dict[str, Any]:
             f"Parameter set {set_name!r} has no 'layout' block in "
             f"{_REGISTRY_PATH}.\n"
             "The layout is the single source of truth for a set's contents; "
-            "see the mcpu08 entry for the expected shape."
+            "see the mcpu07 entry for the expected shape."
         )
     return layout
 
@@ -173,7 +173,7 @@ def shipped_constants(set_name: str = _DEFAULT_SET) -> list[str]:
     them into the cache and the cache key covers them, so a set's own
     defaults reach a pip install as they reach a checkout or
     ``MCPU_PARAMS_DIR``. Each step skips a file the set does not have, as
-    mcpu08 has no manifest.
+    mcpu07 has no manifest.
     """
     files = constants_files(set_name)
     if PARAMSET_MANIFEST not in files:
@@ -296,7 +296,7 @@ def _files_digests(paths: list[Path]) -> list[dict[str, str]]:
     (:func:`_file_identity`) for the life of the process and in the digest
     store under the cache root (``MCPU_CACHE_DIR``, default
     ``~/.cache/pymcpu``): a parameter file is read once per cache root while
-    it stays unchanged, not once per process (the mcpu08 tables are 0.7 GB:
+    it stays unchanged, not once per process (the mcpu07 tables are 0.7 GB:
     about 3 s from the page cache, up to 45 s from a home directory when
     they are not cached). A file replaced, rewritten or touched since has
     another identity and is read again. A file that changes while it is
@@ -426,7 +426,7 @@ def load_paramset_manifest(
     of a registered set other than ``set_name`` and a listed file that is
     missing or has changed. Returns the checked manifest, with numbers as
     floats, except ``clash_bond_exclusion``, an int. Comparing a listed
-    file's md5 reads it the first time (0.7 GB for mcpu08's tables, about 3 s
+    file's md5 reads it the first time (0.7 GB for mcpu07's tables, about 3 s
     with the sha256 the signature takes from the same read), and then once
     per cache root (``MCPU_CACHE_DIR``) while it stays unchanged. With
     ``check_md5=False`` the listed files are not read, only checked to exist;
@@ -641,7 +641,7 @@ def _looks_like_params_root(path: Path, files: list[str]) -> bool:
 
 def _layout_folders(set_name: str) -> str:
     """The top-level folders of a set's required files, as a message names
-    them: ``constants/ and mcpu_params/`` for mcpu08."""
+    them: ``constants/ and mcpu_params/`` for mcpu07."""
     try:
         folders = {PurePosixPath(rel).parts[0] for rel in required_files(set_name).values()}
     except ParamsError:
@@ -696,7 +696,7 @@ def _cache_digest12(set_name: str, archive: Path) -> str:
     set's manifest, gets a new cache directory too. A constants file the
     package lacks is hashed as absent, as ``_materialize_into`` skips it. An
     absent manifest that the layout does not list is left out, so a set
-    without one (mcpu08) keeps the directory it had before manifests shipped.
+    without one (mcpu07) keeps the directory it had before manifests shipped.
     """
     digest = hashlib.sha256()
 
@@ -774,7 +774,7 @@ def materialize_from_wheel(
     """Decode the in-wheel compact archive into a complete params root.
 
     Returns a directory laid out as the set (``constants/`` and its table
-    folder, ``mcpu_params/*.bin`` for mcpu08), i.e. exactly the shape every
+    folder, ``mcpu_params/*.bin`` for mcpu07), i.e. exactly the shape every
     other resolution step returns, so the loader has a single code path.
 
     The cache directory is **content-addressed** (``<set>-<sha256[:12]>``, the
@@ -793,7 +793,7 @@ def materialize_from_wheel(
 
     In production, prefer avoiding the race altogether::
 
-        export MCPU_PARAMS_DIR="$(mcpu materialize-params --set mcpu08)"
+        export MCPU_PARAMS_DIR="$(mcpu materialize-params --set mcpu07)"
 
     before ``mpirun``, which turns an N-way race into one serial call.
     """
@@ -896,7 +896,7 @@ def ensure_params(set_name: str = _DEFAULT_SET) -> Path:
 
     The returned folder holds every file the set's registry layout requires:
     ``constants/`` and the set's own table folder (``mcpu_params/`` for
-    mcpu08, ``mcpu26_params/`` for mcpu26). ``MCPU_PARAMS_DIR`` applies to
+    mcpu07, ``mcpu26_params/`` for mcpu26). ``MCPU_PARAMS_DIR`` applies to
     whichever set is asked for, so it must be a folder of that set.
     """
     entry = _set_entry(set_name)

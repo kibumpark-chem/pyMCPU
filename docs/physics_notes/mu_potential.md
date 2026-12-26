@@ -1,4 +1,4 @@
-# Mu contact potential (mcpu08)
+# Mu contact potential (mcpu07)
 
 **Python API:** {class}`~pymcpu.MuPotential`; see {doc}`/api/forces`.
 
@@ -44,7 +44,7 @@ the starting structure are exempt from the clash test for the whole run.
 Backbone atoms have the same type whatever their residue: N 79, CA 80, C 81,
 O 82, and the terminal OXT 83. Glycine's CA has a type of its own, 78.
 Sidechain atoms have a type for each residue and atom name. The types and
-radii are listed in `atom_types.csv` in the mcpu08 parameter set.
+radii are listed in `atom_types.csv` in the mcpu07 parameter set.
 
 ## Energy changes
 

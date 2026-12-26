@@ -9,7 +9,7 @@ energies live in :doc:`Context <context>`, never here.
 You normally do not build a ``System`` yourself.
 ``MCPUForceField.create_system(topology)`` builds one from an MDTraj
 topology: it sizes the object, fills the tables below from the parameter
-files, and registers the five mcpu08 potentials.
+files, and registers the five mcpu07 potentials.
 
 .. note::
    Methods whose signature ends in ``, /`` take positional arguments only.
@@ -240,7 +240,7 @@ files, and registers the five mcpu08 potentials.
       raises ``ValueError``.
 
       The mask applies to the incremental energy and the full recompute
-      alike. With ``mcpu08``, Mu applies the mode pair by pair and the
+      alike. With ``mcpu07``, Mu applies the mode pair by pair and the
       H-bond, aromatic, triplet and sidechain-triplet terms drop the masked
       residues in either mode.
 

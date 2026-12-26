@@ -103,7 +103,7 @@ def _count_signatures(monkeypatch) -> list:
 def test_a_run_signs_its_parameter_files_only_to_checkpoint(
     tmp_path: Path, monkeypatch, mock_comm_rank0, capsys, mode: str, enabled: bool
 ) -> None:
-    """Signing reads every parameter file in full (0.7 GB for mcpu08), which
+    """Signing reads every parameter file in full (0.7 GB for mcpu07), which
     a run that writes no checkpoint never needs: it signs nothing, even when
     it prints its description. A run that writes checkpoints signs once, at
     its first save."""
@@ -123,7 +123,7 @@ def test_a_run_signs_its_parameter_files_only_to_checkpoint(
     runners.run_from_config(config, comm=comm, verbose=True)
 
     assert len(signed) == (1 if enabled else 0)
-    assert "Parameters: mcpu08 from " in capsys.readouterr().out
+    assert "Parameters: mcpu07 from " in capsys.readouterr().out
     assert bool(_checkpoints(tmp_path)) is enabled
 
 

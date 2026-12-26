@@ -5,7 +5,7 @@ changed only a constants file (``rama_mixture.json``, ``bbind02.May.lib``,
 ...) kept serving the old copy from the cache. The package's own files are
 swapped for small stand-ins here, and the table decode is skipped, so the
 test unpacks nothing of the real tables. The last test hashes the files the
-package really ships for mcpu08 and mcpu26, and unpacks nothing either.
+package really ships for mcpu07 and mcpu26, and unpacks nothing either.
 """
 
 from __future__ import annotations
@@ -68,17 +68,17 @@ def test_mcpu26s_real_key_is_its_own_and_covers_its_manifest(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """The key of the files mcpu26 ships, with the registry's real layout
-    (nothing stubbed): it differs from mcpu08's, it is the same for a byte
+    (nothing stubbed): it differs from mcpu07's, it is the same for a byte
     copy of the files elsewhere, and it changes when only mcpu26's manifest
-    changes. mcpu08 has no manifest; mcpu26's gives its defaults, so a
+    changes. mcpu07 has no manifest; mcpu26's gives its defaults, so a
     release that changes only those must get a new directory too."""
     keys = {name: params._cache_digest12(name, params.bundled_tables_path(name))
-            for name in ("mcpu08", "mcpu26")}
-    assert keys["mcpu26"] != keys["mcpu08"]
+            for name in ("mcpu07", "mcpu26")}
+    assert keys["mcpu26"] != keys["mcpu07"]
     real_root = params._bundled_root
     assert params.PARAMSET_MANIFEST in params.shipped_constants("mcpu26")
     assert (real_root("mcpu26") / params.PARAMSET_MANIFEST).is_file()
-    assert not (real_root("mcpu08") / params.PARAMSET_MANIFEST).exists()
+    assert not (real_root("mcpu07") / params.PARAMSET_MANIFEST).exists()
 
     copied = tmp_path / "mcpu26"
     shutil.copytree(real_root("mcpu26"), copied)
@@ -92,4 +92,4 @@ def test_mcpu26s_real_key_is_its_own_and_covers_its_manifest(
     assert text.count(factor) == 1
     manifest.write_text(text.replace(factor, '"hbond_beta_favor": 3.0'), encoding="utf-8")
     assert params._cache_digest12("mcpu26", copied / "tables.npz") != keys["mcpu26"]
-    assert params._cache_digest12("mcpu08", params.bundled_tables_path("mcpu08")) == keys["mcpu08"]
+    assert params._cache_digest12("mcpu07", params.bundled_tables_path("mcpu07")) == keys["mcpu07"]

@@ -43,18 +43,18 @@ def _replace(path: Path, data: bytes) -> None:
 
 def test_the_signature_covers_the_layout_and_the_set_description() -> None:
     expected = (
-        set(required_files("mcpu08").values())
-        | set(optional_files("mcpu08").values())
-        | set(table_layout("mcpu08").values())
-        | set(constants_files("mcpu08"))
+        set(required_files("mcpu07").values())
+        | set(optional_files("mcpu07").values())
+        | set(table_layout("mcpu07").values())
+        | set(constants_files("mcpu07"))
         | {PARAMSET_MANIFEST}
     )
-    assert signed_files("mcpu08") == sorted(expected)
+    assert signed_files("mcpu07") == sorted(expected)
     assert PARAMSET_MANIFEST == "constants/paramset.json"
 
 
 def test_the_same_files_elsewhere_have_the_same_signature(tmp_path: Path) -> None:
-    shipped = param_signature(ensure_params("mcpu08"))
+    shipped = param_signature(ensure_params("mcpu07"))
     assert len(shipped) == 64 and int(shipped, 16) >= 0
     assert param_signature(linked_param_folder(tmp_path / "linked")) == shipped
     # Files the layout does not name do not count.
@@ -93,13 +93,13 @@ def test_changing_the_set_description_changes_it(tmp_path: Path, chignolin_pdb_p
         if manifest.exists():
             manifest.unlink()
         manifest.write_text(json.dumps(
-            {"format": PARAMSET_FORMAT, "name": "mcpu08", "hbond_beta_favor": factor}))
+            {"format": PARAMSET_FORMAT, "name": "mcpu07", "hbond_beta_favor": factor}))
         ff = MCPUForceField(heavy, param_dir=str(folder))
         assert ff.hbond_beta_favor == factor
         assert ff.param_signature == param_signature(folder)
         signatures.append(ff.param_signature)
     assert signatures[0] != signatures[1]
-    assert param_signature(ensure_params("mcpu08")) not in signatures
+    assert param_signature(ensure_params("mcpu07")) not in signatures
 
 
 def _count_reads(monkeypatch, tmp_path: Path) -> list[str]:
@@ -225,7 +225,7 @@ def test_files_changed_after_the_force_field_read_them_are_not_signed(
         named = "mcpu_params/aromatic_potentials.bin"
     elif change == "description added":
         (folder / PARAMSET_MANIFEST).write_text(
-            json.dumps({"format": PARAMSET_FORMAT, "name": "mcpu08"}))
+            json.dumps({"format": PARAMSET_FORMAT, "name": "mcpu07"}))
         named = PARAMSET_MANIFEST
     else:  # the same contents, another file
         copy = tmp_path / "aromatic_copy.bin"
@@ -244,5 +244,5 @@ def test_the_force_field_takes_its_signature_when_asked(chignolin_pdb_path: str)
     traj = md.load(chignolin_pdb_path)
     ff = MCPUForceField(traj.atom_slice(traj.topology.select("not element H")))
     assert ff._param_signature is None  # building it does not read the files again
-    assert ff.param_signature == param_signature(ff.param_dir, "mcpu08")
+    assert ff.param_signature == param_signature(ff.param_dir, "mcpu07")
     assert ff._param_signature == ff.param_signature

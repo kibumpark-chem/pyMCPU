@@ -261,7 +261,7 @@ def test_rank0_signs_the_parameter_files_and_every_rank_refuses_others(
     assert comm.allgather(len(signed)) == [1, 0]
     records = comm.allgather(rex._param_record)
     assert records[0] == records[1]
-    assert records[0]["param_set"] == "mcpu08" and len(records[0]["param_signature"]) == 64
+    assert records[0]["param_set"] == "mcpu07" and len(records[0]["param_signature"]) == 64
 
     cfg = CheckpointConfig(checkpoint_dir=str(chk_dir), checkpoint_interval=1, resume=True)
     other = _make_two_temp_mpi_re(comm, minimal_pdb_path, cfg, out_dir, param_dir=str(changed))

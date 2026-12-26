@@ -30,7 +30,7 @@ LONG_RANGE = 4  # build_topology_masks' default skip_local_contact_range
 def _forcefield(path) -> MCPUForceField:
     traj = md.load(str(path))
     heavy = traj.atom_slice(traj.topology.select("not element H"))
-    return MCPUForceField(heavy, param_set="mcpu08")
+    return MCPUForceField(heavy, param_set="mcpu07")
 
 
 @pytest.fixture(scope="module")

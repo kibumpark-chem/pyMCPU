@@ -75,7 +75,7 @@ def _cmd_materialize_params(args: argparse.Namespace) -> int:
     Exists so an MPI launcher can serialize the decode. `pymcpu.params`
     documents the recipe as one line before `mpirun`:
 
-        export MCPU_PARAMS_DIR="$(mcpu materialize-params --set mcpu08)"
+        export MCPU_PARAMS_DIR="$(mcpu materialize-params --set mcpu07)"
 
     which turns an N-way race between ranks cold-starting against a shared
     $HOME into a single call, and pins every rank to one identical root.
@@ -128,8 +128,8 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_mat.add_argument(
         "--set",
-        default="mcpu08",
-        help="Parameter set name from the registry: mcpu08 (the default) or mcpu26",
+        default="mcpu07",
+        help="Parameter set name from the registry: mcpu07 (the default) or mcpu26",
     )
     p_mat.add_argument(
         "--timeout",

@@ -75,7 +75,7 @@ def compute_fingerprint(
     engine's float32; checkpoints record and check both. Without them the
     hash is the one earlier versions gave, which covered neither.
     ``clash_options`` (a :func:`pymcpu.checkpointing.clash_options_record`)
-    counts only when it is not mcpu08's, so a default engine keeps the hash
+    counts only when it is not mcpu07's, so a default engine keeps the hash
     it had before the options existed.
     """
     payload = (
@@ -193,7 +193,7 @@ class EngineSession:
 
         Taken the first time it is read (building the engine first if need
         be), and kept. Signing the parameter files reads every one of them in
-        full (0.7 GB for mcpu08, about 1.7 s from the page cache), so a
+        full (0.7 GB for mcpu07, about 1.7 s from the page cache), so a
         session whose fingerprint is never read does not pay for it.
         """
         if self._fingerprint is None:

@@ -260,7 +260,7 @@ def test_mpi_resume_refuses_other_clash_options(
     mock_comm_rank0, tmp_path, minimal_pdb_path, monkeypatch
 ):
     """The checkpoint records the force field's clash options (format
-    version 4 when they are not mcpu08's), and a run built with others stops
+    version 4 when they are not mcpu07's), and a run built with others stops
     on rank 0's verdict."""
     from pymcpu.checkpointing import CheckpointConfig, load_checkpoint
 
@@ -341,13 +341,13 @@ def test_mpi_resume_refuses_other_parameter_files_or_another_set(
     from tests.helpers.param_folders import (
         changed_param_folder,
         linked_param_folder,
-        register_set_like_mcpu08,
+        register_set_like_mcpu07,
     )
 
     _ensure_mpi_module_for_construction(monkeypatch)
     rex, cfg = _save_one_checkpoint(mock_comm_rank0, minimal_pdb_path, tmp_path)
     saved = load_checkpoint(tmp_path / "chk" / "last.chk")
-    assert saved["param_set"] == "mcpu08"
+    assert saved["param_set"] == "mcpu07"
     assert saved["param_signature"] == rex.forcefield.param_signature
 
     if change == "files":
@@ -357,9 +357,9 @@ def test_mpi_resume_refuses_other_parameter_files_or_another_set(
             f"{saved['param_dir']} "
         )
     else:
-        name = register_set_like_mcpu08(monkeypatch)
+        name = register_set_like_mcpu07(monkeypatch)
         options = {"param_set": name, "param_dir": str(linked_param_folder(tmp_path / "linked"))}
-        expected = f"but this run uses '{name}'; resume it with param_set: mcpu08,"
+        expected = f"but this run uses '{name}'; resume it with param_set: mcpu07,"
     (tmp_path / "out2").mkdir()
     other = _make_two_temp_mpi_re(mock_comm_rank0, minimal_pdb_path, cfg, tmp_path / "out2",
                                   **options)
@@ -371,7 +371,7 @@ def test_mpi_resume_refuses_other_parameter_files_or_another_set(
 def test_mpi_checkpoint_of_other_files_is_format_3(
     mock_comm_rank0, tmp_path, minimal_pdb_path, monkeypatch
 ):
-    """A checkpoint of parameter files other than the mcpu08 files pyMCPU
+    """A checkpoint of parameter files other than the mcpu07 files pyMCPU
     0.1.0 shipped is written as format version 3, which older pyMCPU refuse;
     one of the shipped files stays at version 2."""
     from pymcpu.checkpointing import CheckpointConfig, load_checkpoint
@@ -393,11 +393,11 @@ def test_mpi_checkpoint_of_other_files_is_format_3(
     assert versions == {"shipped": 2, "changed": 3}
 
 
-def test_mpi_resumes_a_checkpoint_without_a_parameter_set_as_mcpu08(
+def test_mpi_resumes_a_checkpoint_without_a_parameter_set_as_mcpu07(
     mock_comm_rank0, tmp_path, minimal_pdb_path, monkeypatch, caplog
 ):
     """A checkpoint written before the parameter set was recorded counts as
-    mcpu08: it resumes, and says once that its files were not checked."""
+    mcpu07: it resumes, and says once that its files were not checked."""
     import logging
 
     from pymcpu.checkpointing import CheckpointConfig, load_checkpoint, save_checkpoint
@@ -417,9 +417,9 @@ def test_mpi_resumes_a_checkpoint_without_a_parameter_set_as_mcpu08(
         )
         rex.run(6, 10, verbose=False, write_logs=True)
     lines = [r.getMessage() for r in caplog.records if "records no parameter set" in r.getMessage()]
-    assert len(lines) == 1 and "it counts as mcpu08" in lines[0]
+    assert len(lines) == 1 and "it counts as mcpu07" in lines[0]
     resumed = load_checkpoint(last)
-    assert resumed["cycle"] == 6 and resumed["param_set"] == "mcpu08"
+    assert resumed["cycle"] == 6 and resumed["param_set"] == "mcpu07"
 
 
 def test_rank0_alone_signs_the_parameter_files(tmp_path, minimal_pdb_path, monkeypatch):
@@ -472,7 +472,7 @@ def test_rank0_alone_signs_the_parameter_files(tmp_path, minimal_pdb_path, monke
 
 
 def _md5_folder(root, table_md5=None):
-    """mcpu08's files linked into ``root``, with the aromatic table a file of
+    """mcpu07's files linked into ``root``, with the aromatic table a file of
     its own whose md5 the folder's manifest lists (its true md5 unless
     ``table_md5`` is given)."""
     import hashlib
@@ -488,7 +488,7 @@ def _md5_folder(root, table_md5=None):
     table.write_bytes(data)
     md5 = table_md5 or hashlib.md5(data).hexdigest()
     (folder / PARAMSET_MANIFEST).write_text(json.dumps({
-        "format": PARAMSET_FORMAT, "name": "mcpu08",
+        "format": PARAMSET_FORMAT, "name": "mcpu07",
         "provenance": {"md5": {"mcpu_params/aromatic_potentials.bin": md5}}}))
     return folder
 

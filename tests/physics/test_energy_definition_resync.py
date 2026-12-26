@@ -37,7 +37,7 @@ def built():
         pytest.skip(f"missing fixture {PDB}")
     traj = md.load(str(PDB))
     heavy = traj.atom_slice(traj.topology.select("not element H"))
-    ff = MCPUForceField(heavy, param_set="mcpu08")
+    ff = MCPUForceField(heavy, param_set="mcpu07")
     return heavy, ff
 
 

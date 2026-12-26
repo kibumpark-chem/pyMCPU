@@ -63,7 +63,7 @@ Physics terms
 
 .. py:currentmodule:: pymcpu
 
-The five mcpu08 terms below are constructed for you by
+The five mcpu07 terms below are constructed for you by
 ``MCPUForceField.create_system()``, which loads the parameter tables and
 assigns groups 1-5. Constructing them by hand is only useful when supplying
 your own tables.
@@ -199,7 +199,7 @@ Energy groups and legacy weights
 
 ``Context`` applies one outer weight per energy group. With
 ``use_legacy_weights`` left at its default (``True``), the weights are the
-legacy MCPU values, which mcpu08 uses:
+legacy MCPU values, which mcpu07 uses:
 
 .. list-table::
    :header-rows: 1

@@ -34,8 +34,8 @@ def _measure_engine_hbond_energy(pdb_path: Path) -> float:
 
     traj = md.load(str(pdb_path))
     heavy = traj.atom_slice(traj.topology.select("not element H"))
-    # Legacy compiled beta_favor 3.0 (define.h); mcpu08's default is 2.0.
-    forcefield = MCPUForceField(heavy, param_set="mcpu08", hbond_beta_favor=BETA_FAVOR)
+    # Legacy compiled beta_favor 3.0 (define.h); mcpu07's default is 2.0.
+    forcefield = MCPUForceField(heavy, param_set="mcpu07", hbond_beta_favor=BETA_FAVOR)
     system = forcefield.create_system(heavy.topology)
     context = mcpu_core.Context(system)
     context.set_positions((forcefield.coords[0] * 10.0).T.astype(np.float32))

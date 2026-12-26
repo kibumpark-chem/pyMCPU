@@ -21,7 +21,7 @@ Composing a run
    traj = md.load(str(default_example_pdb()))
    heavy = traj.atom_slice(traj.topology.select("not element H"))
 
-   ff = mc.MCPUForceField(heavy, param_set="mcpu08")
+   ff = mc.MCPUForceField(heavy, param_set="mcpu07")
    system = ff.create_system(heavy.topology)
 
    integrator = mc.Integrator(temperature=0.6, step_size_rad=0.1)

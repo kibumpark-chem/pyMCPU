@@ -28,7 +28,7 @@ import pytest
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 
-# Uncompressed budget. Code + the compact parameters (~2 MiB for mcpu08, ~8 MiB
+# Uncompressed budget. Code + the compact parameters (~2 MiB for mcpu07, ~8 MiB
 # for mcpu26) + the extension is well under this; the symlink-deref bug was
 # 1,371 MiB.
 _MAX_UNCOMPRESSED_MIB = 60.0

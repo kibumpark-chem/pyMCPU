@@ -140,7 +140,7 @@ def _build_sim(task: dict[str, Any]):
         warnings.simplefilter("ignore")
         traj = md.load(task["pdb"])
     heavy = traj.atom_slice(traj.topology.select("not element H"))
-    ff = MCPUForceField(heavy, param_set="mcpu08")
+    ff = MCPUForceField(heavy, param_set="mcpu07")
     system = ff.create_system(heavy.topology)
     if task.get("mask"):
         system.set_energy_ignored_residues(list(range(int(task["mask"]))), "ignore_all")
@@ -242,7 +242,7 @@ def _child_env(import_root: str, params_dir: str | None) -> dict[str, str]:
 def _resolve_params_dir(import_root: str) -> str | None:
     proc = subprocess.run(
         [sys.executable, "-c",
-         "from pymcpu.params import ensure_params; print(ensure_params('mcpu08'))"],
+         "from pymcpu.params import ensure_params; print(ensure_params('mcpu07'))"],
         capture_output=True, text=True, env=_child_env(import_root, None), check=False)
     return proc.stdout.strip().splitlines()[-1] if proc.returncode == 0 and proc.stdout.strip() else None
 

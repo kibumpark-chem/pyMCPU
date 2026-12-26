@@ -1,4 +1,4 @@
-# Backbone and sidechain torsion potentials (mcpu08)
+# Backbone and sidechain torsion potentials (mcpu07)
 
 **Python API:** {class}`~pymcpu.TripletPotential` and
 {class}`~pymcpu.SidechainTripletPotential`; see {doc}`/api/forces`.

@@ -15,7 +15,7 @@ spread over MPI ranks. All three build the force field, the
 :doc:`System <system>` and one :doc:`Integrator <integrator>` per replica
 internally, so a run is configured entirely through constructor keywords.
 Each takes ``forcefield``, ``param_set`` and ``param_dir``, like a config;
-the default, and the only force field pyMCPU ships, is mcpu08
+the default, and the only force field pyMCPU ships, is mcpu07
 (:class:`~pymcpu.MCPUForceField`).
 
 .. note::

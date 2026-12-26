@@ -92,7 +92,7 @@ def _make_minimal_folding_runner(
     runner._param_record = param_set_record(runner.forcefield)  # no parameter set
     runner.contact_atom_mode = "ca"
     runner.system = MagicMock()
-    runner.forcefield_name = "mcpu08"
+    runner.forcefield_name = "mcpu07"
     runner.system.get_num_atoms.return_value = n_atoms
     runner.system.get_rotamer_library.return_value.fingerprint = "dunbrack2002_sym md5=test builder=1"
     runner.sidechain_move_mode = "rotamer_library"

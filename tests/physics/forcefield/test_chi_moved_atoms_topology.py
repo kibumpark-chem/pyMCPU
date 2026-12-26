@@ -44,7 +44,7 @@ STANDARD_AMINO_ACIDS_JSON = (
     / "pymcpu"
     / "parameters"
     / "pretrained"
-    / "mcpu08"
+    / "mcpu07"
     / "constants"
     / "standard_amino_acids.json"
 )

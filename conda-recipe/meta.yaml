@@ -82,7 +82,7 @@ test:
     # offline with no MCPU_PARAMS_DIR set. It is the single most likely thing
     # to silently break, because wheel contents are filtered through
     # .gitignore at build time.
-    - python -c "import pymcpu.params as p; print(p.ensure_params('mcpu08'))"
+    - python -c "import pymcpu.params as p; print(p.ensure_params('mcpu07'))"
     - mcpu version
     - mcpu --help
 

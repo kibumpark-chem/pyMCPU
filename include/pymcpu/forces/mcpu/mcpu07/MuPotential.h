@@ -19,7 +19,7 @@ namespace mcpu {
     struct MuWorkspace;
 }
 
-namespace mcpu::forces::mcpu08 {
+namespace mcpu::forces::mcpu07 {
 
     class MuPotential : public mcpu::Potential {
     private:
@@ -621,4 +621,4 @@ namespace mcpu::forces::mcpu08 {
 
     };
 
-} // namespace mcpu::forces::mcpu08
+} // namespace mcpu::forces::mcpu07

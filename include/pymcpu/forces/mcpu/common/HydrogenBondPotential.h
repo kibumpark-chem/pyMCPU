@@ -37,7 +37,7 @@ namespace mcpu::forces {
         /// The legacy value: hbonds.h's `e += beta_favor * seq_hb[...] * hbond_E[...]`
         /// with beta_favor 3 for res_dif > 4.
         static constexpr float kLegacyBetaFavor = 3.0f;
-        /// The mcpu08 default. MCPUForceField(hbond_beta_favor=...) and
+        /// The mcpu07 default. MCPUForceField(hbond_beta_favor=...) and
         /// HydrogenBondBuilder.build default to the same value.
         static constexpr float kDefaultBetaFavor = 2.0f;
 

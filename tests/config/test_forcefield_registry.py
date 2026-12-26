@@ -50,14 +50,14 @@ def example_traj():
 
 
 def test_mcpu_is_registered_under_both_names():
-    assert set(available_forcefields()) >= {"mcpu", "mcpu08"}
-    assert get_forcefield("mcpu08") is MCPUForceField
+    assert set(available_forcefields()) >= {"mcpu", "mcpu07"}
+    assert get_forcefield("mcpu07") is MCPUForceField
     assert get_forcefield("mcpu") is MCPUForceField     # convenience alias
 
 
 def test_an_unknown_name_lists_the_known_ones():
     with pytest.raises(ValueError,
-                       match=r"unknown force field 'nope'; known: \[.*'mcpu08'.*\]"):
+                       match=r"unknown force field 'nope'; known: \[.*'mcpu07'.*\]"):
         get_forcefield("nope")
 
 
@@ -73,9 +73,9 @@ def test_re_registering_the_same_class_is_fine_but_a_conflict_is_not():
     class OtherForceField(BaseForceField):
         pass
 
-    register_forcefield("mcpu08", MCPUForceField)        # idempotent
+    register_forcefield("mcpu07", MCPUForceField)        # idempotent
     with pytest.raises(ValueError, match="already registered"):
-        register_forcefield("mcpu08", OtherForceField)
+        register_forcefield("mcpu07", OtherForceField)
 
 
 def test_unknown_options_name_the_force_field_that_refused_them():
@@ -85,8 +85,8 @@ def test_unknown_options_name_the_force_field_that_refused_them():
     happen before anything touches the structure, so a bad key is reported
     without paying to load and slice a PDB first.
     """
-    with pytest.raises(ValueError, match=r"'mcpu08' does not accept \['param_sett'\]"):
-        build_forcefield("mcpu08", None, {"param_sett": "mcpu08"})
+    with pytest.raises(ValueError, match=r"'mcpu07' does not accept \['param_sett'\]"):
+        build_forcefield("mcpu07", None, {"param_sett": "mcpu07"})
 
 
 def test_mcpu_prepares_by_dropping_hydrogens(example_traj):
@@ -108,7 +108,7 @@ def test_the_base_class_prepares_nothing_by_default(example_traj):
 
 def test_building_mcpu_through_the_factory_matches_direct_construction(example_traj):
     direct = MCPUForceField(MCPUForceField.prepare_trajectory(example_traj))
-    vianame = build_forcefield("mcpu08", example_traj)
+    vianame = build_forcefield("mcpu07", example_traj)
     assert type(vianame) is MCPUForceField
     assert vianame.n_atoms == direct.n_atoms
     assert vianame.inverse_mapping == direct.inverse_mapping
@@ -116,16 +116,16 @@ def test_building_mcpu_through_the_factory_matches_direct_construction(example_t
 
 # --- back-compat: a config that says nothing must mean what it always meant ---
 
-def test_the_default_force_field_is_mcpu08():
-    assert SimulationConfig(mode="folding", pdb="x").forcefield == "mcpu08"
+def test_the_default_force_field_is_mcpu07():
+    assert SimulationConfig(mode="folding", pdb="x").forcefield == "mcpu07"
     assert SimulationConfig(mode="folding", pdb="x").forcefield_options == {}
-    assert EngineSpec(pdb=EXAMPLE_PDB).forcefield == "mcpu08"
+    assert EngineSpec(pdb=EXAMPLE_PDB).forcefield == "mcpu07"
 
 
 def test_a_config_without_the_key_is_unchanged():
     cfg = config_from_dict({"mode": "folding", "pdb": EXAMPLE_PDB})
-    assert cfg.forcefield == "mcpu08"
-    assert EngineSpec.from_simulation_config(cfg).forcefield == "mcpu08"
+    assert cfg.forcefield == "mcpu07"
+    assert EngineSpec.from_simulation_config(cfg).forcefield == "mcpu07"
 
 
 def test_the_key_round_trips_through_the_json_loader():
@@ -240,17 +240,17 @@ def test_a_force_field_with_fewer_atoms_writes_its_own_trajectory_topology(
 
 
 def test_a_checkpoint_resumes_only_under_the_force_field_that_wrote_it(stub_forcefield):
-    # A checkpoint without the field predates it and was written by mcpu08;
+    # A checkpoint without the field predates it and was written by mcpu07;
     # the two names of one force field match.
-    assert checkpoint_forcefield_error("", "mcpu08") is None
+    assert checkpoint_forcefield_error("", "mcpu07") is None
     assert checkpoint_forcefield_error(None, "mcpu") is None
-    assert checkpoint_forcefield_error("mcpu", "mcpu08") is None
+    assert checkpoint_forcefield_error("mcpu", "mcpu07") is None
 
     message = checkpoint_forcefield_error("", stub_forcefield, "run/last.chk")
-    assert message.startswith("checkpoint run/last.chk was written by a 'mcpu08' run")
+    assert message.startswith("checkpoint run/last.chk was written by a 'mcpu07' run")
     assert "builds forcefield 'stub'" in message
     # Nor does a force field this pyMCPU does not register.
-    assert "written by a 'retired' run" in checkpoint_forcefield_error("retired", "mcpu08")
+    assert "written by a 'retired' run" in checkpoint_forcefield_error("retired", "mcpu07")
 
 
 # --- a force field without sidechain atoms ---
@@ -261,7 +261,7 @@ def test_sidechain_moves_are_refused_when_there_are_no_sidechain_atoms():
     the message (the engine would refuse it only at its first step); a zero
     weight passes."""
     no_sidechains = SimpleNamespace(total_sc_atoms=0)
-    with pytest.raises(ValueError, match=r"'mcpu08' has no sidechains.*\[pivot, kic, 0\.0\]"):
-        check_move_weights(no_sidechains, [0.5, 0.25, 0.25], "mcpu08")
-    check_move_weights(no_sidechains, [0.5, 0.5, 0.0], "mcpu08")
-    check_move_weights(SimpleNamespace(total_sc_atoms=5), [0.5, 0.25, 0.25], "mcpu08")
+    with pytest.raises(ValueError, match=r"'mcpu07' has no sidechains.*\[pivot, kic, 0\.0\]"):
+        check_move_weights(no_sidechains, [0.5, 0.25, 0.25], "mcpu07")
+    check_move_weights(no_sidechains, [0.5, 0.5, 0.0], "mcpu07")
+    check_move_weights(SimpleNamespace(total_sc_atoms=5), [0.5, 0.25, 0.25], "mcpu07")

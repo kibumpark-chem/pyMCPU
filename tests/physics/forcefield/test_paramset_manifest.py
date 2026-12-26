@@ -3,17 +3,17 @@
 A parameter folder may carry a manifest (format ``pymcpu-paramset/1``) that
 names its set and can give its hydrogen-bond sheet factor. ``MCPUForceField``
 uses that factor when it is not given one (``hbond_beta_favor=None``, the
-default), and 2.0 when the folder has no manifest, as mcpu08 has none; a value
+default), and 2.0 when the folder has no manifest, as mcpu07 has none; a value
 given explicitly always wins. Its hard core, ``clash_alpha`` and
-``clash_bond_exclusion``, resolves the same way, else to mcpu08's 0.75 and 0.
+``clash_bond_exclusion``, resolves the same way, else to mcpu07's 0.75 and 0.
 ``folded_weights`` is a record only. The
 manifest is checked strictly: unknown or repeated keys, values of the wrong
 kind, the name of a registered set other than the one the folder is loaded
 as, and listed files whose md5 has changed are refused. A name no set is
 registered under, a research folder's own, is not compared.
 
-The folders here link mcpu08's files and are loaded as mcpu08, so their
-manifests name mcpu08, and each check compares a build from a manifest with a
+The folders here link mcpu07's files and are loaded as mcpu07, so their
+manifests name mcpu07, and each check compares a build from a manifest with a
 build given the same factor explicitly.
 """
 from __future__ import annotations
@@ -37,7 +37,7 @@ from pymcpu.params import PARAMSET_FORMAT, PARAMSET_MANIFEST, load_paramset_mani
 from pymcpu.sampling import EngineSession
 from pymcpu.sampling.folding import FoldingRunner
 from tests.fixtures.context_builders import resolve_test_pdb
-from tests.helpers.param_folders import linked_param_folder, register_set_like_mcpu08
+from tests.helpers.param_folders import linked_param_folder, register_set_like_mcpu07
 
 HBOND_GROUP = 4
 #: A small table to list in provenance.md5 and change: nine float32 energies.
@@ -65,7 +65,7 @@ def small(chignolin_pdb_path) -> md.Trajectory:
 
 @pytest.fixture(scope="module")
 def explicit_energies(heavy):
-    """Energies of actin built from mcpu08 with the factor given explicitly,
+    """Energies of actin built from mcpu07 with the factor given explicitly,
     one evaluation per factor (each takes a few seconds)."""
     cache: dict[float, dict[int, float]] = {}
 
@@ -79,12 +79,12 @@ def explicit_energies(heavy):
 
 
 def _manifest(**fields: Any) -> dict[str, Any]:
-    """A manifest for a folder loaded as mcpu08, the default param_set."""
-    return {"format": PARAMSET_FORMAT, "name": "mcpu08", **fields}
+    """A manifest for a folder loaded as mcpu07, the default param_set."""
+    return {"format": PARAMSET_FORMAT, "name": "mcpu07", **fields}
 
 
 def _folder(root: Path, manifest: dict[str, Any] | str | None = None) -> Path:
-    """mcpu08's files linked into ``root``, plus a manifest (a dict, or the
+    """mcpu07's files linked into ``root``, plus a manifest (a dict, or the
     file's exact text) unless it is None."""
     folder = linked_param_folder(root)
     if manifest is not None:
@@ -120,7 +120,7 @@ def _evaluate(ff: MCPUForceField, traj: md.Trajectory) -> tuple[float, dict[int,
 
 # --- which factor a force field uses ---
 
-def test_without_a_manifest_the_factor_is_two_and_mcpu08_is_unchanged(
+def test_without_a_manifest_the_factor_is_two_and_mcpu07_is_unchanged(
     heavy, explicit_energies, tmp_path
 ) -> None:
     default = MCPUForceField(heavy)
@@ -237,7 +237,7 @@ def _start_overlap_pairs(ff: MCPUForceField, traj: md.Trajectory) -> int:
     return mu.start_overlap_pairs
 
 
-def test_without_a_manifest_the_hard_core_is_mcpu08s(small) -> None:
+def test_without_a_manifest_the_hard_core_is_mcpu07s(small) -> None:
     ff = MCPUForceField(small)
     assert (ff.clash_alpha, ff.clash_bond_exclusion) == (0.75, 0)
     assert _start_overlap_pairs(ff, small) == 8
@@ -302,7 +302,7 @@ def test_a_checkpoint_records_the_hard_core_the_run_used(chignolin_pdb_path, tmp
     saved = load_checkpoint(tmp_path / "ck" / "last.chk")
     assert (saved["clash_alpha"], saved["clash_bond_exclusion"], saved["clash_start_exemption"]) == (
         0.85, 3, True)
-    assert saved["format_version"] == 4  # not mcpu08's hard core
+    assert saved["format_version"] == 4  # not mcpu07's hard core
     folding(resume=True, clash_alpha=0.85, clash_bond_exclusion=3).run(n_cycles=3)  # given explicitly
     with pytest.raises(ValueError, match=re.escape(
         "written with clash_alpha 0.85, clash_bond_exclusion 3, but this run uses "
@@ -333,7 +333,7 @@ def test_a_manifest_naming_another_set_is_refused(small, tmp_path, monkeypatch) 
     may, the manifest loads; and the advice works: a force field of the set it
     names builds."""
     monkeypatch.setenv("MCPU_CACHE_DIR", str(tmp_path / "cache"))
-    name = register_set_like_mcpu08(monkeypatch, "other_set")
+    name = register_set_like_mcpu07(monkeypatch, "other_set")
     folder = _folder(tmp_path / "f")
     md5 = hashlib.md5(_own_copy(folder, TABLE).read_bytes()).hexdigest()
     (folder / PARAMSET_MANIFEST).write_text(json.dumps(_manifest(
@@ -344,13 +344,13 @@ def test_a_manifest_naming_another_set_is_refused(small, tmp_path, monkeypatch) 
                         lambda path: reads.append(Path(path).name) or hash_file(path))
     refused = re.escape(
         f"{folder / PARAMSET_MANIFEST} describes parameter set 'other_set', but the folder "
-        "was loaded as parameter set 'mcpu08'. A folder whose manifest names a registered "
+        "was loaded as parameter set 'mcpu07'. A folder whose manifest names a registered "
         "set holds that set's tables and defaults: load it with param_set 'other_set' "
-        "(param_set: other_set in a config), or give a folder of 'mcpu08'")
+        "(param_set: other_set in a config), or give a folder of 'mcpu07'")
     with pytest.raises(ValueError, match=refused):
         MCPUForceField(small, param_dir=str(folder))
     with pytest.raises(ValueError, match=refused):
-        load_paramset_manifest(folder, set_name="mcpu08")
+        load_paramset_manifest(folder, set_name="mcpu07")
     with pytest.raises(ValueError, match=refused):
         load_forcefield(small, param_dir=folder)
     assert reads == []  # refused before the listed table was read
@@ -359,39 +359,39 @@ def test_a_manifest_naming_another_set_is_refused(small, tmp_path, monkeypatch) 
     ff = MCPUForceField(small, param_set=name, param_dir=str(folder))
     assert ff.paramset_manifest["name"] == "other_set"
     assert ff.hbond_beta_favor == 3.0
-    # The other way round: a folder of mcpu08 given for the other set.
-    mcpu08 = _folder(tmp_path / "m", _manifest())
-    with pytest.raises(ValueError, match="describes parameter set 'mcpu08', but the folder was "
+    # The other way round: a folder of mcpu07 given for the other set.
+    mcpu07 = _folder(tmp_path / "m", _manifest())
+    with pytest.raises(ValueError, match="describes parameter set 'mcpu07', but the folder was "
                                          "loaded as parameter set 'other_set'"):
-        MCPUForceField(small, param_set=name, param_dir=str(mcpu08))
+        MCPUForceField(small, param_set=name, param_dir=str(mcpu07))
 
 
 def test_the_name_must_match_exactly(small, tmp_path, monkeypatch) -> None:
-    """A registered name that differs from mcpu08 only in case or spacing is
-    another set, so a folder that names it is refused as mcpu08."""
-    others = ("MCPU08", "mcpu08 ", "mcpu")
+    """A registered name that differs from mcpu07 only in case or spacing is
+    another set, so a folder that names it is refused as mcpu07."""
+    others = ("MCPU07", "mcpu07 ", "mcpu")
     for other in others:
-        register_set_like_mcpu08(monkeypatch, other)
+        register_set_like_mcpu07(monkeypatch, other)
     for other in others:
         folder = _folder(tmp_path / repr(other), _manifest(name=other))
         with pytest.raises(ValueError, match=f"describes parameter set {re.escape(repr(other))}"):
             MCPUForceField(small, param_dir=str(folder))
 
 
-def test_a_manifest_naming_an_unregistered_set_loads_as_mcpu08(small, tmp_path) -> None:
-    """A research folder: tables laid out as mcpu08's, with a manifest that
+def test_a_manifest_naming_an_unregistered_set_loads_as_mcpu07(small, tmp_path) -> None:
+    """A research folder: tables laid out as mcpu07's, with a manifest that
     names the folder's own set, which is not registered, loaded with
-    param_set mcpu08 and its param_dir (as the mcpu26 fits loaded theirs). No
-    registered set claims it, so its name is not compared: it loads as mcpu08,
+    param_set mcpu07 and its param_dir (as the mcpu26 fits loaded theirs). No
+    registered set claims it, so its name is not compared: it loads as mcpu07,
     with its own sheet factor and hard core."""
     name = "mcpu26_v1b_w5"
     assert name not in params.available_sets()
     manifest = _manifest(name=name, hbond_beta_favor=2.5, clash_alpha=0.85,
                          clash_bond_exclusion=3)
     folder = _folder(tmp_path / name, manifest)
-    assert load_paramset_manifest(folder, set_name="mcpu08") == manifest
-    ff = MCPUForceField(small, param_set="mcpu08", param_dir=str(folder))
-    assert (ff.param_set, ff.paramset_manifest) == ("mcpu08", manifest)
+    assert load_paramset_manifest(folder, set_name="mcpu07") == manifest
+    ff = MCPUForceField(small, param_set="mcpu07", param_dir=str(folder))
+    assert (ff.param_set, ff.paramset_manifest) == ("mcpu07", manifest)
     assert (ff.hbond_beta_favor, ff.clash_alpha, ff.clash_bond_exclusion) == (2.5, 0.85, 3)
     # It builds the system a force field given the same values builds.
     explicit = MCPUForceField(small, hbond_beta_favor=2.5, clash_alpha=0.85, clash_bond_exclusion=3)
@@ -399,8 +399,8 @@ def test_a_manifest_naming_an_unregistered_set_loads_as_mcpu08(small, tmp_path) 
     assert factor == 2.5
     assert (factor, energies) == _evaluate(explicit, small)
     assert _start_overlap_pairs(ff, small) == _start_overlap_pairs(explicit, small) == 0
-    # As a config gives it (forcefield: mcpu08, param_set: mcpu08, param_dir).
-    built = load_forcefield(small, "mcpu08", param_set="mcpu08", param_dir=folder)
+    # As a config gives it (forcefield: mcpu07, param_set: mcpu07, param_dir).
+    built = load_forcefield(small, "mcpu07", param_set="mcpu07", param_dir=folder)
     assert (built.hbond_beta_favor, built.clash_alpha, built.clash_bond_exclusion) == (2.5, 0.85, 3)
 
 

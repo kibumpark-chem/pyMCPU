@@ -5,7 +5,7 @@
 #include <stdexcept>
 #include <string>
 #include "pymcpu/forces/bias/QBiasPotential.h"
-#include "pymcpu/forces/mcpu/mcpu08/MuPotential.h"
+#include "pymcpu/forces/mcpu/mcpu07/MuPotential.h"
 #include "pymcpu/AtomReorder.h"
 #include "pymcpu/utils/geometry_utils.h"
 #include "pymcpu/utils/sidechain_torsion_utils.h"
@@ -351,7 +351,7 @@ void Context::computeTorsions() {
 
 void Context::sync_geometry() {
     // The Mu grid's query cutoff is Mu's exact contact cutoff.
-    if (forces::mcpu08::MuPotential* mu = mu_potential()) {
+    if (forces::mcpu07::MuPotential* mu = mu_potential()) {
         neighbors_.config().mu_denselist_cutoff_A = mu->mu_exact_cutoff();
     }
     neighbors_.rebuild_from_accepted_state(state.coords_soa);
@@ -555,18 +555,18 @@ EnergyBreakdown Context::energy_breakdown() const {
     return system->energyBreakdown(*this, state);
 }
 
-forces::mcpu08::MuPotential* Context::mu_potential() {
+forces::mcpu07::MuPotential* Context::mu_potential() {
     for (auto& f : system->getPotentials()) {
-        if (auto* mu = dynamic_cast<forces::mcpu08::MuPotential*>(f.get())) {
+        if (auto* mu = dynamic_cast<forces::mcpu07::MuPotential*>(f.get())) {
             return mu;
         }
     }
     return nullptr;
 }
 
-const forces::mcpu08::MuPotential* Context::mu_potential() const {
+const forces::mcpu07::MuPotential* Context::mu_potential() const {
     for (const auto& f : system->getPotentials()) {
-        if (const auto* mu = dynamic_cast<const forces::mcpu08::MuPotential*>(f.get())) {
+        if (const auto* mu = dynamic_cast<const forces::mcpu07::MuPotential*>(f.get())) {
             return mu;
         }
     }

@@ -22,7 +22,7 @@ BBIND_LIB_PATH = (
     / "pymcpu"
     / "parameters"
     / "pretrained"
-    / "mcpu08"
+    / "mcpu07"
     / "constants"
     / "bbind02.May.lib"
 )

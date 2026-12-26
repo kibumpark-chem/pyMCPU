@@ -19,7 +19,7 @@ forces/
   mcpu/
     common/   AromaticPotential  HydrogenBondPotential
               SideChainTripletPotential  TripletPotential
-    mcpu08/   MuPotential
+    mcpu07/   MuPotential
 ```
 
 ## A family is a lineage, not a method
@@ -71,16 +71,16 @@ directory**. Family and role directories add nothing.
 | `forces/<Role>Potential.h` | `mcpu::forces` |
 | `forces/bias/*` | `mcpu::forces` |
 | `forces/mcpu/common/*` | `mcpu::forces` |
-| `forces/mcpu/mcpu08/*` | `mcpu::forces::mcpu08` |
+| `forces/mcpu/mcpu07/*` | `mcpu::forces::mcpu07` |
 
-Not `mcpu::forces::mcpu::mcpu08` — fit tags are globally unique (they are the
+Not `mcpu::forces::mcpu::mcpu07` — fit tags are globally unique (they are the
 Python registry keys and the `"forcefield"` value in `params_registry.json`),
 so a family component prevents no collision and only guarantees a `using`
 alias at every call site.
 
-The fit directory is named for the **tag** (`mcpu08`), matching the parameter
+The fit directory is named for the **tag** (`mcpu07`), matching the parameter
 registry and the Python force-field name, which is worth more than avoiding
-the `mcpu/mcpu08` stutter in the path.
+the `mcpu/mcpu07` stutter in the path.
 
 The namespace is invisible to Python: every `py::class_` passes an explicit
 name string. A forked class is named after its **physics**

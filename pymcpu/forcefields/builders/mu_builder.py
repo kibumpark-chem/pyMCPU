@@ -1,6 +1,6 @@
 """Builder for the Mu (pairwise atom-atom contact) potential.
 
-Assembles the C++ ``mcpu_core.MuPotential`` energy term: loads the MCPU08
+Assembles the C++ ``mcpu_core.MuPotential`` energy term: loads the MCPU07
 atom-type/radius lookup table and the raw contact-energy matrix, computes the
 coordinate-independent clash/contact eligibility masks consumed by the C++
 engine, and includes a Python port of the relevant parts of legacy MCPU's
@@ -20,7 +20,7 @@ import pandas as pd
 if TYPE_CHECKING:  # avoid a circular import -- pymcpu.forcefields.mcpu imports this module
     from pymcpu.forcefields.mcpu import MCPUAtom
 
-N_ATOM_TYPES = 84 # MCPU08 has 84 atom types
+N_ATOM_TYPES = 84 # MCPU07 has 84 atom types
 
 # Set True to print the largest contact cutoff once per process (a developer
 # sanity check against the neighbour-grid cell size). Off for normal runs.
@@ -31,7 +31,7 @@ _MAX_CONTACT_PRINTED = False
 #: (with either name of a C-terminal oxygen), and each residue's side chain.
 #: CA-CB (every residue but glycine) and the peptide bond C(i)-N(i+1) are
 #: added when the graph is built. Proline's ring closes through CD-N. ILE's
-#: delta carbon is CD1 in mcpu08's template and CD in some others.
+#: delta carbon is CD1 in mcpu07's template and CD in some others.
 _BACKBONE_BONDS = (("N", "CA"), ("CA", "C"), ("C", "O"), ("C", "OXT"), ("C", "OCT"))
 _SIDECHAIN_BONDS = {
     "ALA": (),
@@ -72,7 +72,7 @@ class MuPotentialBuilder:
     Never instantiated -- callers use the classmethods directly (see
     ``pymcpu.forcefields.mcpu.MCPUForceField``, which drives the full
     pipeline: ``load_atom_types``/``load_parameters`` to read the on-disk
-    atom-type table and MCPU08 energy matrix, ``build_topology_masks`` to
+    atom-type table and MCPU07 energy matrix, ``build_topology_masks`` to
     derive the coordinate-independent per-atom-pair eligibility masks the C++
     engine turns into its pair-flag table, and ``build`` to assemble all of the
     above into a ready ``mcpu_core.MuPotential``.
@@ -270,7 +270,7 @@ class MuPotentialBuilder:
         change, and the contact mask is left alone. A pair that close only
         through a bridge in ``disulfides`` may be contact-eligible, as a
         bridge can join residues far apart in sequence; it keeps its
-        contacts, as mcpu08's rules keep those of CYS SG-SG pairs.
+        contacts, as mcpu07's rules keep those of CYS SG-SG pairs.
         """
         distances = cls.bond_distances(ordered_atom_list, max_bonds)
         near = distances <= max_bonds
@@ -458,10 +458,10 @@ class MuPotentialBuilder:
         """Build the C++ Mu term for ``atom_list``.
 
         A contact-eligible pair is in contact closer than ``lambda_val *
-        alpha_val`` times the sum of its atoms' radii (1.35 for mcpu08), and a
+        alpha_val`` times the sum of its atoms' radii (1.35 for mcpu07), and a
         clash-eligible pair may come no closer than ``hard_core_alpha`` times
         it, its hard core. ``hard_core_alpha`` None (the default) takes
-        ``alpha_val``, as mcpu08 always has; another value moves the hard core
+        ``alpha_val``, as mcpu07 always has; another value moves the hard core
         alone and leaves the contact cutoff where it was.
         """
         if hard_core_alpha is None:

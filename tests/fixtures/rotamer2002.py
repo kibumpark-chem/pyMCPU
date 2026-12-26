@@ -22,7 +22,7 @@ import numpy as np
 
 from pymcpu import PACKAGE_ROOT
 
-BBIND_FILE = Path(PACKAGE_ROOT) / "data" / "params" / "mcpu08" / "constants" / "bbind02.May.lib"
+BBIND_FILE = Path(PACKAGE_ROOT) / "data" / "params" / "mcpu07" / "constants" / "bbind02.May.lib"
 SYMMETRIC = {"ASP": 1, "GLU": 2, "PHE": 1, "TYR": 1}
 N_CHI = {"SER": 1, "CYS": 1, "VAL": 1, "THR": 1, "ILE": 2, "LEU": 2, "ASP": 2, "ASN": 2,
          "HIS": 2, "PHE": 2, "TYR": 2, "TRP": 2, "GLU": 3, "GLN": 3, "MET": 3, "LYS": 4,

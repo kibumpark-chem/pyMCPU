@@ -45,7 +45,7 @@ from pymcpu.forcefields.builders.hbond_builder import AMINO_INDEX
 #: fingerprint that checkpoints record.
 _TRUNCATED_TABLE_BUILDER_VERSION = 1
 
-_CONSTANTS = Path(__file__).resolve().parents[2] / "data" / "params" / "mcpu08" / "constants"
+_CONSTANTS = Path(__file__).resolve().parents[2] / "data" / "params" / "mcpu07" / "constants"
 _DUNBRACK2002_FILE = _CONSTANTS / "bbind02.May.lib"
 
 #: Two-fold symmetric chi (0-based index): period pi, random 180 degree image.
@@ -163,7 +163,7 @@ def load_rotamer_library(
     name: str = DEFAULT_ROTAMER_LIBRARY, *, bbind_path: str | os.PathLike | None = None
 ) -> "mcpu_core.RotamerLibrary":
     """Build rotamer library ``name``, ``"dunbrack2002_sym"`` (the default)
-    or ``"dunbrack2002"``, from ``bbind_path`` (default: the shipped mcpu08
+    or ``"dunbrack2002"``, from ``bbind_path`` (default: the shipped mcpu07
     parameter set's file). The module docstring and the Rotamer proposal
     physics note describe the two.
 
@@ -208,6 +208,6 @@ def _load(name: str, path: str) -> "mcpu_core.RotamerLibrary":
 
 @functools.lru_cache(maxsize=1)
 def _ntorsions() -> dict[str, int]:
-    """Chi angles per residue type, as the mcpu08 force field moves them."""
+    """Chi angles per residue type, as the mcpu07 force field moves them."""
     path = _CONSTANTS / "standard_amino_acids.json"
     return {res: int(v["ntorsions"]) for res, v in json.loads(path.read_text()).items()}

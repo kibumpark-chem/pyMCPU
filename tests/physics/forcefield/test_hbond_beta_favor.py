@@ -1,7 +1,7 @@
 """The hydrogen-bond sheet factor, ``beta_favor``: the factor on every pair
 more than four residues apart.
 
-mcpu08 defaults it to 2.0; legacy MCPU compiled 3.0 (``define.h``), which the
+mcpu07 defaults it to 2.0; legacy MCPU compiled 3.0 (``define.h``), which the
 legacy-parity tests pass explicitly. The engine's energy is checked here
 against an independent NumPy evaluation of the rule, and the incremental
 energy against a full recompute at a value other than the default.
@@ -142,7 +142,7 @@ def test_the_default_is_two_in_cpp_and_python(heavy) -> None:
     ff = MCPUForceField(heavy)
     assert ff.hbond_beta_favor == 2.0
     # None takes the parameter set's own factor (constants/paramset.json),
-    # which mcpu08 does not set: test_paramset_manifest.py.
+    # which mcpu07 does not set: test_paramset_manifest.py.
     assert inspect.signature(MCPUForceField).parameters["hbond_beta_favor"].default is None
     assert inspect.signature(HydrogenBondBuilder.build).parameters["beta_favor"].default == 2.0
     assert mcpu_core.HBondPotential(ff.hbond, ff.hbond_seq_dep).beta_favor == 2.0

@@ -7,7 +7,7 @@ output is what's actually loaded)::
 
     python scripts/convert_hbond_seq_dep.py \\
         --src /path/to/legacy/config_files/seq_dep_hb_mu_low.energy \\
-        --out src/pymcpu/parameters/pretrained/mcpu08/mcpu_params/hbond_seq_dep.bin
+        --out src/pymcpu/parameters/pretrained/mcpu07/mcpu_params/hbond_seq_dep.bin
 
 Sign convention matches legacy ``hbonds.h``'s ``InitializeHydrogenBonding()``
 with ``SEQ_DEP_HB`` enabled: ``seq_hb[type][a][b] = -1.0 * value``. Entries

@@ -122,7 +122,7 @@ def test_the_parameter_set_fields_leave_the_positional_order_as_it_was(cls) -> N
     """param_set, param_signature and param_dir are keyword-only, so a
     caller that builds a checkpoint state positionally gets the fields it
     got before they existed, rather than temperatures in param_set."""
-    values = (5, 50, 7, 2, "folding", "a.pdb", "b.pdb", "mcpu08", 2.0, "lib",
+    values = (5, 50, 7, 2, "folding", "a.pdb", "b.pdb", "mcpu07", 2.0, "lib",
               [0.5, 0.6], [1.0])
     state = cls(*values)
     assert [getattr(state, name) for name in _POSITIONAL_BEFORE_PARAM_SET] == list(values)
@@ -134,8 +134,8 @@ def test_the_parameter_set_fields_leave_the_positional_order_as_it_was(cls) -> N
     assert all(parameters[name].kind is inspect.Parameter.KEYWORD_ONLY
                for name in _PARAM_SET_FIELDS)
     # By keyword they are set as before, and a saved state keeps them.
-    keyed = cls(param_set="mcpu08", param_signature="ab" * 32, param_dir="/p")
-    assert keyed.to_dict()["param_set"] == "mcpu08"
+    keyed = cls(param_set="mcpu07", param_signature="ab" * 32, param_dir="/p")
+    assert keyed.to_dict()["param_set"] == "mcpu07"
     assert cls.from_dict(keyed.to_dict()) == keyed
 
 

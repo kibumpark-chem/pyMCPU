@@ -18,7 +18,7 @@ from pymcpu.runners import default_example_pdb
 
 
 def test_explicit_param_dir_is_used_without_calling_ensure_params(monkeypatch) -> None:
-    param_dir = ensure_params("mcpu08")
+    param_dir = ensure_params("mcpu07")
 
     def _refuse(*_args, **_kwargs):
         raise AssertionError("ensure_params must not be called when param_dir is set")

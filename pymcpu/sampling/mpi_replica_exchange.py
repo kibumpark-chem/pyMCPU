@@ -209,9 +209,9 @@ class MPIReplicaExchange:
         fixed_residues: list[int] | None = None,
         linker_residues: list[int] | None = None,
         linker_energy_mode: str = "ignore_all",
-        forcefield: str = "mcpu08",
+        forcefield: str = "mcpu07",
         forcefield_options: dict[str, Any] | None = None,
-        param_set: str = "mcpu08",
+        param_set: str = "mcpu07",
         param_dir: str | Path | None = None,
         checkpoint_config: CheckpointConfig | None = None,
         checkpoint_dir: str | Path | None = None,
@@ -617,7 +617,7 @@ class MPIReplicaExchange:
         a checkpoint is saved or resumed, and kept.
 
         Rank 0 alone reads the parameter files to sign them (0.7 GB for
-        mcpu08, which every rank would read if each signed its own) and sends
+        mcpu07, which every rank would read if each signed its own) and sends
         the record to the others. Its error, if any, is sent instead, so the
         other ranks raise rather than wait. Every rank calls this at the same
         point: the start of a checkpoint save or load.

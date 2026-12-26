@@ -1,4 +1,4 @@
-# Aromatic orientation potential (mcpu08)
+# Aromatic orientation potential (mcpu07)
 
 **Python API:** {class}`~pymcpu.AromaticPotential`; see {doc}`/api/forces`.
 
@@ -22,7 +22,7 @@ is left out, with a warning.
 
 Each pair of rings whose centres are closer than 7.0 Å adds one table value,
 chosen by the angle between their normals. The angle is folded into 0°–90°,
-capped at 89.9° and binned in 10° bins. The mcpu08 values, divided by 1000 and
+capped at 89.9° and binned in 10° bins. The mcpu07 values, divided by 1000 and
 before the weight:
 
 | Angle between normals | Energy |

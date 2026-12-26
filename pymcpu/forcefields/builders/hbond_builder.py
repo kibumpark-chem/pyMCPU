@@ -1,6 +1,6 @@
 """Builder for the MCPU hydrogen-bond force term.
 
-Loads the legacy MCPU08 binary parameter files -- the main geometry-dependent
+Loads the legacy MCPU07 binary parameter files -- the main geometry-dependent
 H-bond energy table and the sequence-dependent (residue-pair) scaling table --
 and assembles them into the C++ ``mcpu_core.HBondPotential`` used by
 ``MCPUForceField``. Also exposes ``AMINO_ORDER``/``AMINO_INDEX``, the fixed
@@ -29,7 +29,7 @@ class HydrogenBondBuilder:
 
     All members are classmethods; the class is never instantiated.
     ``load_parameters`` and ``load_seq_dep_parameters`` each perform a
-    one-time read + shape validation of a legacy MCPU08 binary file (flat
+    one-time read + shape validation of a legacy MCPU07 binary file (flat
     ``float32`` arrays, checked against the expected element counts derived
     from ``HBOND_DIM``/``N_SS_TYPES``/``N_AMINO``); ``build`` then hands the
     two validated arrays straight to ``mcpu_core.HBondPotential``.
@@ -98,7 +98,7 @@ class HydrogenBondBuilder:
         """Construct the C++ HBondPotential from pre-validated parameter arrays.
 
         ``beta_favor``, the factor on pairs more than four residues apart, is
-        fixed for the potential's lifetime; the default is mcpu08's (legacy
+        fixed for the potential's lifetime; the default is mcpu07's (legacy
         MCPU compiled 3.0; see ``HBondPotential``).
         """
         return mcpu_core.HBondPotential(raw_params, seq_dep_params, beta_favor=beta_favor)

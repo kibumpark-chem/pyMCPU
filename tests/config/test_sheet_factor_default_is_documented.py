@@ -3,9 +3,9 @@ the parameter set's own first.
 
 ``MCPUForceField(hbond_beta_favor=None)``, the default, takes the factor from
 the parameter set's ``constants/paramset.json``, and 2.0 only when the set
-gives none, as for mcpu08. Pages that said "2.0 by default" were right for
-mcpu08 alone, and mislead for any set whose manifest gives a factor. A page
-about mcpu08 alone (``docs/hbond_legacy_parity.md``) is not checked.
+gives none, as for mcpu07. Pages that said "2.0 by default" were right for
+mcpu07 alone, and mislead for any set whose manifest gives a factor. A page
+about mcpu07 alone (``docs/hbond_legacy_parity.md``) is not checked.
 """
 
 from __future__ import annotations

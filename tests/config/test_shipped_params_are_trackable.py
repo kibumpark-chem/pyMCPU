@@ -58,7 +58,7 @@ def _require_git_checkout() -> None:
 
 
 def test_every_set_is_registered() -> None:
-    assert {"mcpu08", "mcpu26"} <= set(SETS)
+    assert {"mcpu07", "mcpu26"} <= set(SETS)
 
 
 @pytest.mark.parametrize("set_name", SETS)
@@ -68,7 +68,7 @@ def test_compact_archive_exists(set_name: str) -> None:
     assert archive.is_file(), (
         f"{archive} is missing -- regenerate with scripts/encode_params.py --set {set_name}"
     )
-    # ~2 MiB for mcpu08's integer tables, ~8 MiB for mcpu26's float32 ones. A
+    # ~2 MiB for mcpu07's integer tables, ~8 MiB for mcpu26's float32 ones. A
     # wildly different size means the encoder changed behavior.
     size_mib = archive.stat().st_size / (1 << 20)
     assert 0.5 < size_mib < 20, f"unexpected archive size: {size_mib:.2f} MiB"

@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "sets": {
-    "mcpu08": {
+    "mcpu07": {
       "version": "1.0.0",
-      "description": "MCPU08 pretrained core + sidechain triplet (logical set).",
+      "description": "MCPU07 pretrained core + sidechain triplet (logical set).",
       "layout": {
         "required": {
           "amino acids template": "constants/standard_amino_acids.json",
@@ -34,11 +34,11 @@
           "constants/rama_mixture.json"
         ]
       },
-      "local_source": "../src/pymcpu/parameters/pretrained/mcpu08"
+      "local_source": "../src/pymcpu/parameters/pretrained/mcpu07"
     },
     "mcpu26": {
       "version": "1.0.0",
-      "description": "mcpu26 (legacy form): mcpu08's energy function with PISCES 2026 tables and fitted weights folded in; its constants/paramset.json is required.",
+      "description": "mcpu26 (legacy form): mcpu07's energy function with PISCES 2026 tables and fitted weights folded in; its constants/paramset.json is required.",
       "layout": {
         "required": {
           "amino acids template": "constants/standard_amino_acids.json",

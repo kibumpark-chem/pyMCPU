@@ -128,7 +128,7 @@ def test_check_compares_the_manifest_and_an_encode_mirrors_it(tiny, monkeypatch)
 
 def test_a_set_without_a_manifest_keeps_its_cache_folder(tiny) -> None:
     """The cache folder's name is the one it had before manifests shipped:
-    a set without one (mcpu08) is not unpacked again after an upgrade."""
+    a set without one (mcpu07) is not unpacked again after an upgrade."""
     raw, out = tiny["raw"], tiny["out"]
     (raw / PARAMSET_MANIFEST).unlink()
     _encode(_encoder(), raw, out)

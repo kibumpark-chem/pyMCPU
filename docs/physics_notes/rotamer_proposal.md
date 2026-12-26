@@ -27,7 +27,7 @@ carboxylate or the ring by 180° gives the same chemical group. The 2002 rows
 therefore cover only half of the circle (TYR χ2 means lie between −17° and
 98°, for example). A proposal that draws only from the rows hardly ever
 proposes the other half, and that is what legacy MCPU did and what
-`dunbrack2002` still does. The other half is not equivalent in the mcpu08 energy, which does not
+`dunbrack2002` still does. The other half is not equivalent in the mcpu07 energy, which does not
 treat the two images alike: in the validation runs described below, ASP27 of
 1igd spent 12 % of a full-move run at T = 0.8 in the half the rows miss.
 
@@ -119,7 +119,7 @@ in sampling: `dunbrack2002` samples only part of the ensemble. A better
 sidechain proposal buys sidechain equilibration and the absence of frozen
 residues, not faster folding.
 
-**Remaining weaknesses.** mcpu08 has no sidechain-torsion energy for the first
+**Remaining weaknesses.** mcpu07 has no sidechain-torsion energy for the first
 and last residue, so their χ have an almost flat target, and the library's
 narrow rotamers explore it slowly: in the full-move runs MET1 of 1igd had not
 converged (the χ histograms of different seeds differed by a total variation

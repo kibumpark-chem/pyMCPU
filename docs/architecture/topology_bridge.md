@@ -66,7 +66,7 @@ have one extra column per glycine and are rejected on resume.
 
 `MCPUForceField.__init__(trajectory, ...)` does the topology work once:
 
-1. `_load_parameters()` — resolve the parameter set (default `mcpu08`)
+1. `_load_parameters()` — resolve the parameter set (default `mcpu07`)
    and read the tables. A template in which a residue lacks one `chi_atoms`
    row of four atom names and one non-empty `chi_moved_atoms` row for each
    of its `ntorsions` chi angles is refused here, whether or not the

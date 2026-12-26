@@ -1,7 +1,7 @@
 """The hard-core factor is a force-field option, ``clash_alpha``.
 
 Two atoms that can clash may come no closer than ``clash_alpha`` times the sum
-of their radii. mcpu08's 0.75 is the default (for a parameter set whose
+of their radii. mcpu07's 0.75 is the default (for a parameter set whose
 ``constants/paramset.json`` gives no factor: test_paramset_manifest.py
 covers one that does); the option moves the hard core
 alone, and the contact cutoff (1.8 x 0.75 = 1.35 radius sums) stays where it
@@ -91,7 +91,7 @@ class _Probe:
         return hi
 
 
-def test_the_default_is_mcpu08s(heavy: md.Trajectory) -> None:
+def test_the_default_is_mcpu07s(heavy: md.Trajectory) -> None:
     assert MCPUForceField(heavy).clash_alpha == 0.75
     assert MCPUForceField(heavy, clash_alpha=None).clash_alpha == 0.75
 

@@ -25,7 +25,7 @@
 
 namespace mcpu {
 
-namespace forces::mcpu08 {
+namespace forces::mcpu07 {
 class MuPotential;
 }
 
@@ -352,8 +352,8 @@ public:
     }
 
     /// First MuPotential (nullptr if none). For diagnostics / verify.
-    [[nodiscard]] forces::mcpu08::MuPotential* mu_potential();
-    [[nodiscard]] const forces::mcpu08::MuPotential* mu_potential() const;
+    [[nodiscard]] forces::mcpu07::MuPotential* mu_potential();
+    [[nodiscard]] const forces::mcpu07::MuPotential* mu_potential() const;
 
     bool denseGridsActive() const noexcept { return neighbors_.denseActive(); }
     /// Bring the Mu grid membership up to the System's energy mask after a

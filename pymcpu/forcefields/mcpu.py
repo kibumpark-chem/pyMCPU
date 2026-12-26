@@ -53,10 +53,10 @@ _MU_ALPHA_DEFAULT  = 0.75
 # A hard core must stay inside the contact cutoff, lambda x alpha = 1.35 radius
 # sums, or it would swallow every contact.
 _CLASH_ALPHA_LIMIT = _MU_LAMBDA_DEFAULT * _MU_ALPHA_DEFAULT
-# clash_bond_exclusion: 0 keeps mcpu08's rules; at most three bonds, as a
+# clash_bond_exclusion: 0 keeps mcpu07's rules; at most three bonds, as a
 # molecular force field's bonded exclusions (1-2, 1-3 and 1-4 pairs).
 _MAX_CLASH_BOND_EXCLUSION = 3
-_DEFAULT_PARAM_SET = "mcpu08"
+_DEFAULT_PARAM_SET = "mcpu07"
 # A C(i)-N(i+1) distance above this (nm) is a chain break; a peptide bond is
 # about 0.133 nm.
 _MAX_PEPTIDE_BOND_NM = 0.2
@@ -64,7 +64,7 @@ _MAX_PEPTIDE_BOND_NM = 0.2
 _MAX_LISTED_PROBLEMS = 10
 _FLOAT32_MAX = float(np.finfo(np.float32).max)
 # The sheet factor of a parameter set whose constants/paramset.json sets none,
-# or that has no such file (mcpu08): the engine's kDefaultBetaFavor.
+# or that has no such file (mcpu07): the engine's kDefaultBetaFavor.
 _DEFAULT_HBOND_BETA_FAVOR = 2.0
 
 
@@ -104,7 +104,7 @@ def _clash_bond_exclusion(value: object) -> int:
         if 0 <= int(value) <= _MAX_CLASH_BOND_EXCLUSION:
             return int(value)
     raise ValueError(
-        "clash_bond_exclusion must be 0 (mcpu08's clash rules) or 1, 2 or 3 (also "
+        "clash_bond_exclusion must be 0 (mcpu07's clash rules) or 1, 2 or 3 (also "
         f"leave out pairs at most that many covalent bonds apart), got {value!r}"
     )
 
@@ -188,8 +188,8 @@ def _check_chi_rows(template: dict, path: Path) -> None:
             "only the atoms in the 'chi_moved_atoms' rows, and the side-chain torsion "
             "energy reads each chi from its 'chi_atoms' row, so a chi angle without its "
             "rows would never change and would be scored at a placeholder angle, with "
-            "nothing else to show it. mcpu08's template "
-            "(pymcpu/data/params/mcpu08/constants/standard_amino_acids.json in the "
+            "nothing else to show it. mcpu07's template "
+            "(pymcpu/data/params/mcpu07/constants/standard_amino_acids.json in the "
             "package) has the rows for every residue."
         )
 
@@ -244,11 +244,11 @@ class MCPUForceField(BaseForceField):
             The structure, with heavy atoms only (see :meth:`prepare_trajectory`).
         param_dir
             Explicit parameter root, laid out as ``param_set`` (``constants/``
-            and the set's table folder: ``mcpu_params/`` for mcpu08,
+            and the set's table folder: ``mcpu_params/`` for mcpu07,
             ``mcpu26_params/`` for mcpu26). If omitted, resolves via
             :func:`pymcpu.params.ensure_params`.
         param_set
-            The registered parameter set (``mcpu08``, the default, or
+            The registered parameter set (``mcpu07``, the default, or
             ``mcpu26``): the one resolved when ``param_dir`` is omitted, and
             the layout ``param_dir`` must have. A folder whose
             ``constants/paramset.json`` names another registered set is
@@ -283,7 +283,7 @@ class MCPUForceField(BaseForceField):
             Factor on every hydrogen bond between residues more than four
             apart. None (the default) takes the parameter set's own, the
             ``hbond_beta_favor`` of its ``constants/paramset.json``, or 2.0
-            when the set gives none, as for mcpu08. A value given here
+            when the set gives none, as for mcpu07. A value given here
             always wins. Legacy MCPU compiled 3.0 (``beta_favor`` in its
             ``define.h``); pass 3.0 to score hydrogen bonds as it did.
         verify_provenance
@@ -298,12 +298,12 @@ class MCPUForceField(BaseForceField):
             The hard core: two atoms that can clash may come no closer than
             this factor times the sum of their radii. None (the default)
             takes the parameter set's own, the ``clash_alpha`` of its
-            ``constants/paramset.json`` (0.85 for mcpu26), or 0.75, mcpu08's,
+            ``constants/paramset.json`` (0.85 for mcpu26), or 0.75, mcpu07's,
             when the set gives none. A value given here always wins. It must
             be above 0 and below 1.35, the factor of the contact cutoff,
             which it leaves where it is. Checkpoints record it.
         clash_bond_exclusion
-            0 keeps mcpu08's rules for which pairs can clash. 1, 2 or 3 also
+            0 keeps mcpu07's rules for which pairs can clash. 1, 2 or 3 also
             leave out of the clash check every pair of atoms at most that
             many covalent bonds apart (bonds from the residue templates, and
             each disulfide bridge of this structure: two CYS SG atoms under
@@ -317,7 +317,7 @@ class MCPUForceField(BaseForceField):
         clash_start_exemption
             What happens to a pair that can clash and is already inside its
             hard core in this structure (a start overlap). True (the default,
-            mcpu08's rule): it is exempt from the clash check for the whole
+            mcpu07's rule): it is exempt from the clash check for the whole
             run. False: it is penalised instead, adding
             ``MuPotential.start_overlap_penalty`` (1000, raw Mu units) to the
             energy while it stays inside, while every other pair keeps the
@@ -354,7 +354,7 @@ class MCPUForceField(BaseForceField):
             clash_alpha = _clash_alpha(clash_alpha)
         if clash_bond_exclusion is not None:
             clash_bond_exclusion = _clash_bond_exclusion(clash_bond_exclusion)
-        #: Start overlaps exempt (True, mcpu08) or penalised (False).
+        #: Start overlaps exempt (True, mcpu07) or penalised (False).
         self.clash_start_exemption = _clash_start_exemption(clash_start_exemption)
         if param_dir is None:
             try:
@@ -364,7 +364,7 @@ class MCPUForceField(BaseForceField):
         self.param_dir = Path(param_dir)
         self.param_set = param_set
         self._param_signature: str | None = None
-        # The folder's checked constants/paramset.json, or None (mcpu08 has
+        # The folder's checked constants/paramset.json, or None (mcpu07 has
         # none). Read before the tables, so a table whose provenance md5 no
         # longer matches is refused before it is loaded.
         self.paramset_manifest = load_paramset_manifest(
@@ -380,7 +380,7 @@ class MCPUForceField(BaseForceField):
         # record this value.
         self.hbond_beta_favor = _hbond_beta_favor(hbond_beta_favor)
         # The hard core resolves as the sheet factor does: the argument, else
-        # the parameter set's, else mcpu08's (0.75, 0). A set's weights hold
+        # the parameter set's, else mcpu07's (0.75, 0). A set's weights hold
         # for the hard core they were fitted with.
         manifest = self.paramset_manifest or {}
         if clash_alpha is None and "clash_alpha" in manifest:
@@ -392,7 +392,7 @@ class MCPUForceField(BaseForceField):
                         self.param_dir / PARAMSET_MANIFEST)
         #: The hard-core factor the systems it builds use (see ``clash_alpha``).
         self.clash_alpha = _clash_alpha(_MU_ALPHA_DEFAULT if clash_alpha is None else clash_alpha)
-        #: Pairs at most this many bonds apart cannot clash; 0: mcpu08's rules.
+        #: Pairs at most this many bonds apart cannot clash; 0: mcpu07's rules.
         self.clash_bond_exclusion = _clash_bond_exclusion(
             0 if clash_bond_exclusion is None else clash_bond_exclusion)
         self.virtual_amide_h = bool(virtual_amide_h)
@@ -614,7 +614,7 @@ class MCPUForceField(BaseForceField):
         # KeyError: 'rama mixture' from this constructor. That is precisely the
         # first thing an outside developer hits when they add their own
         # parameter set declaring only `required`/`tables`/`constants` -- the
-        # workflow this project wants to support. The shipped mcpu08 set does
+        # workflow this project wants to support. The shipped mcpu07 set does
         # declare it, so the bug was invisible in CI.
         _optional = optional_files(self.param_set)
         _rama_rel = _optional.get("rama mixture")
@@ -753,7 +753,7 @@ class MCPUForceField(BaseForceField):
         # atom ordering. _load_parameters has refused a template in which a
         # residue lacks one chi_atoms row and one non-empty row here for each
         # of its ntorsions chi angles, so the [] default below is reached only
-        # by residues without chi angles (GLY and ALA in mcpu08), never by one
+        # by residues without chi angles (GLY and ALA in mcpu07), never by one
         # whose chi would then not move.
         self.chi_moved_atom_ranges: list[list[list[int]]] = []
         for res_idx, residue in enumerate(topology.residues):
@@ -884,7 +884,7 @@ class MCPUForceField(BaseForceField):
             hard_core_alpha=self.clash_alpha,
         )
         # clash_bond_exclusion counts this structure's disulfide bridges as
-        # bonds; mcpu08's rules (0) do not use them.
+        # bonds; mcpu07's rules (0) do not use them.
         disulfides: list[tuple[int, int]] = []
         if self.clash_bond_exclusion > 0:
             disulfides = MuPotentialBuilder.find_disulfides(
@@ -901,7 +901,7 @@ class MCPUForceField(BaseForceField):
             disulfides=disulfides,
         )
         # Pairs inside their hard core in this structure are exempt for the
-        # whole run, or penalised. The default makes the call mcpu08 always has.
+        # whole run, or penalised. The default makes the call mcpu07 always has.
         start = {} if self.clash_start_exemption else {"exempt_start_overlaps": False}
         mu_potential.cache_necessary_data(
             topo_contact,
@@ -1045,7 +1045,7 @@ class MCPUForceField(BaseForceField):
         It is taken the first time it is asked for, and kept. Taking it reads
         every parameter file in full, which building the force field does not
         (the tables are mapped, and only the parts a structure needs are
-        read): 0.7 GB for mcpu08, about 1.7 s when the files are in the page
+        read): 0.7 GB for mcpu07, about 1.7 s when the files are in the page
         cache, 2.5 to 4 s from network scratch and up to 45 s from a home
         directory when they are not. So the runners take it only when they
         save or resume a checkpoint, which records it so that a run cannot

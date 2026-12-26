@@ -1,6 +1,6 @@
 """``clash_bond_exclusion``: pairs a few covalent bonds apart cannot clash.
 
-By default the clash rules are mcpu08's (``build_topology_masks``), under which
+By default the clash rules are mcpu07's (``build_topology_masks``), under which
 many pairs two or three bonds apart can clash: CA-CG, whose rule tests for a
 side-chain name starting with 'G' that no atom has, N(i)-N(i+1), set by psi,
 and so on. They sit at distances their bonds and one torsion fix, so a harder
@@ -151,7 +151,7 @@ def _masks(ff: MCPUForceField, exclusion: int) -> tuple[np.ndarray, np.ndarray]:
     return np.reshape(contact, shape), np.reshape(clash, shape)
 
 
-def test_the_default_is_mcpu08s_rules(chignolin: MCPUForceField, heavy: md.Trajectory) -> None:
+def test_the_default_is_mcpu07s_rules(chignolin: MCPUForceField, heavy: md.Trajectory) -> None:
     assert MCPUForceField(heavy).clash_bond_exclusion == 0
     default = MuPotentialBuilder.build_topology_masks(chignolin.ordered_atom_list, chignolin.n_atoms)
     explicit = MuPotentialBuilder.build_topology_masks(
@@ -170,13 +170,13 @@ def test_exactly_the_bonded_pairs_leave_the_clash_check(
     assert np.array_equal(contact, contact0)
     assert np.all(clash[near] == 0)
     assert np.array_equal(clash[~near], clash0[~near])
-    # mcpu08's rules already exempt every bonded pair, and let some pairs two
+    # mcpu07's rules already exempt every bonded pair, and let some pairs two
     # or three bonds apart clash.
     assert bool(np.count_nonzero(clash0[near])) == (exclusion > 1)
 
 
-def test_the_pairs_mcpu08s_rules_let_clash(chignolin: MCPUForceField) -> None:
-    """Pairs two and three bonds apart that mcpu08's rules let clash, and one
+def test_the_pairs_mcpu07s_rules_let_clash(chignolin: MCPUForceField) -> None:
+    """Pairs two and three bonds apart that mcpu07's rules let clash, and one
     they already exempt."""
     atoms = chignolin.ordered_atom_list
 
@@ -196,7 +196,7 @@ def test_the_pairs_mcpu08s_rules_let_clash(chignolin: MCPUForceField) -> None:
 
 
 # None is not here: like hbond_beta_favor, it asks for the parameter set's own
-# (test_paramset_manifest.py), 0 for mcpu08.
+# (test_paramset_manifest.py), 0 for mcpu07.
 @pytest.mark.parametrize("value", [-1, 4, 3.0, True, "3"], ids=repr)
 def test_clash_bond_exclusion_is_checked(heavy: md.Trajectory, value: object) -> None:
     with pytest.raises(ValueError, match="clash_bond_exclusion must be 0"):
@@ -205,7 +205,7 @@ def test_clash_bond_exclusion_is_checked(heavy: md.Trajectory, value: object) ->
 
 def test_a_bonded_pair_pulled_inside_the_core_clashes_only_by_default(heavy: md.Trajectory) -> None:
     """GLY0 N and TYR1 N, three bonds apart, are outside the core in the
-    deposited structure, so mcpu08's rules let them clash. Pulled to 0.6
+    deposited structure, so mcpu07's rules let them clash. Pulled to 0.6
     radius sums apart, the state clashes under those rules and not with
     ``clash_bond_exclusion=3``."""
     verdicts = {}
@@ -314,7 +314,7 @@ def test_the_bridges_of_real_structures(crambin: md.Trajectory, heavy: md.Trajec
 
 def test_crambins_bridges_leave_the_clash_check(crambin: md.Trajectory) -> None:
     """Six pairs are at most three bonds apart across each bridge: SG-SG',
-    CB-SG', SG-CB', CA-SG', SG-CA' and CB-CB'. mcpu08's rules already leave out
+    CB-SG', SG-CB', CA-SG', SG-CA' and CB-CB'. mcpu07's rules already leave out
     SG-SG' (CYS SG pairs far apart in sequence are contact-only), so the
     bridges take 15 more pairs out of the clash check at
     clash_bond_exclusion=3, and no contact changes."""

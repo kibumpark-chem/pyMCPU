@@ -13,7 +13,7 @@ counted more chi angles than its rows also loaded: those angles never moved
 and were scored at a placeholder angle. ``MCPUForceField`` now refuses such a
 template when it reads it, and names the file and the residues.
 
-Each case edits a copy of mcpu08's template in a folder that links mcpu08's
+Each case edits a copy of mcpu07's template in a folder that links mcpu07's
 other files. ``test_chi_moved_atoms_topology.py`` checks what the rows hold;
 this file checks that a template without them cannot be used.
 """
@@ -60,7 +60,7 @@ def shipped(actin: md.Trajectory) -> MCPUForceField:
 
 
 def _edited_folder(root: Path, edit: Edit) -> Path:
-    """mcpu08's files linked into ``root``, with the template replaced by a
+    """mcpu07's files linked into ``root``, with the template replaced by a
     copy that ``edit`` has changed."""
     linked_param_folder(root)
     path = root / TEMPLATE
@@ -174,8 +174,8 @@ def test_an_entry_that_is_not_a_residue_is_left_alone(
     MCPUForceField(chignolin, param_dir=str(folder))
 
 
-def test_mcpu08_loads_and_every_chi_moves(shipped: MCPUForceField, actin: md.Trajectory) -> None:
-    """mcpu08's template loads as it is, and every chi angle the engine
+def test_mcpu07_loads_and_every_chi_moves(shipped: MCPUForceField, actin: md.Trajectory) -> None:
+    """mcpu07's template loads as it is, and every chi angle the engine
     counts (``ntorsions``) in the test structure (actin: every residue in the
     template) has its defining atoms and atoms to turn."""
     on_disk = json.loads((shipped.param_dir / TEMPLATE).read_text())
@@ -192,7 +192,7 @@ def test_an_unedited_copy_loads_the_same(
     tmp_path: Path, actin: md.Trajectory, shipped: MCPUForceField
 ) -> None:
     """The copy the refusal cases edit, left unedited, loads with the same
-    chi tables as mcpu08's own folder: the refusals come from the edits."""
+    chi tables as mcpu07's own folder: the refusals come from the edits."""
     folder = _edited_folder(tmp_path / "params", lambda t: None)
     copied = MCPUForceField(actin, param_dir=str(folder))
     assert copied.chi_atom_indices == shipped.chi_atom_indices

@@ -3,14 +3,14 @@ Physics background
 
 pyMCPU samples protein conformations by Monte Carlo, scoring them with
 knowledge-based potentials: energy tables derived from the statistics of
-known protein structures. Its force field, **mcpu08**
+known protein structures. Its force field, **mcpu07**
 (:class:`~pymcpu.MCPUForceField`), is all-atom, with the five MCPU potentials
 described on this page and the pages after it.
 
 The potential objects are documented in :doc:`/api/forces`, and the move
 settings in :doc:`/api/integrator`.
 
-The mcpu08 energy
+The mcpu07 energy
 -----------------
 
 The energy is a weighted sum of five terms:
@@ -49,7 +49,7 @@ The energy is a weighted sum of five terms:
        within 7 Å.
 
 Energies are unitless: each term is a sum of table values, and the weights
-are dimensionless. The weights shown are the ones an mcpu08 run uses; the
+are dimensionless. The weights shown are the ones an mcpu07 run uses; the
 hydrogen-bond weight of 2.7 is 1.35 times a fixed factor of 2.0 carried over
 from legacy MCPU. :doc:`/api/forces` shows how to read and change them, and
 the name that labels each term in ``energy_breakdown()`` and the energy CSV.
@@ -95,7 +95,7 @@ Temperature
 
 Temperature is a dimensionless reduced parameter, as in legacy MCPU, not a
 temperature in Kelvin. Where a protein unfolds depends on the protein:
-with mcpu08 and the 0.1.0 defaults (hydrogen-bond sheet factor 2,
+with mcpu07 and the 0.1.0 defaults (hydrogen-bond sheet factor 2,
 ``rotamer_library: dunbrack2002_sym``), chignolin melts at about 0.6.
 Replica-exchange runs of 20,000 cycles at these defaults put the midpoint at
 0.57 to 0.60, both where Q crosses 0.5 and at the heat-capacity peak. Runs of
@@ -110,7 +110,7 @@ factor of 3 (see :doc:`hbond_directional`), chignolin melts at about 0.75 to
 References
 ----------
 
-The mcpu08 potentials are those of the MCPU program from the Shakhnovich lab.
+The mcpu07 potentials are those of the MCPU program from the Shakhnovich lab.
 Each term first appears in one of these papers:
 
 * Contact, backbone torsion and hydrogen-bond terms: J. S. Yang, W. W. Chen,

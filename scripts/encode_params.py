@@ -15,7 +15,7 @@ Usage::
 
     # release-prep gate, once per registered set: fail if the committed
     # archive is stale
-    python scripts/encode_params.py --set mcpu08 --check
+    python scripts/encode_params.py --set mcpu07 --check
     python scripts/encode_params.py --set mcpu26 --check
 
 ``--src`` and ``--out`` default to the set's raw tree and its folder in the
@@ -87,7 +87,7 @@ def _encode_into(src: Path, out_dir: Path, set_name: str, version: str, level: i
     for rel in shipped_constants(set_name):
         source = src / rel
         if not source.is_file():
-            # rama_mixture.json is optional; mcpu08 has no manifest
+            # rama_mixture.json is optional; mcpu07 has no manifest
             if (out_dir / rel).is_file():
                 (out_dir / rel).unlink()
                 print(f"  removed        : {rel} (not in --src)")
@@ -127,7 +127,7 @@ def main() -> int:
     p.add_argument("--out", type=Path, default=None,
                    help="destination for tables.npz + constants/; default "
                         "pymcpu/data/params/<set>")
-    p.add_argument("--set", dest="set_name", default="mcpu08")
+    p.add_argument("--set", dest="set_name", default="mcpu07")
     p.add_argument("--version", default="1.0.0")
     p.add_argument("--compresslevel", type=int, default=9)
     p.add_argument("--no-verify", action="store_true",

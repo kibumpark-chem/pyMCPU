@@ -16,9 +16,9 @@ Sampling uses Metropolis Monte Carlo with pivot, continuous sidechain,
 rotamer-library and kinematic-closure loop moves, plus temperature/umbrella
 replica exchange in one process or over MPI.
 
-This release ships the `mcpu08` force field (legacy MCPU's energy function,
+This release ships the `mcpu07` force field (legacy MCPU's energy function,
 with one default changed; see Physics defaults below) and two parameter sets
-for it: `mcpu08`, legacy MCPU's tables and the default, and `mcpu26`, tables
+for it: `mcpu07`, legacy MCPU's tables and the default, and `mcpu26`, tables
 re-estimated from PISCES 2026 with fitted weights (see Pretrained parameters
 below).
 
@@ -112,7 +112,7 @@ traj = md.load(str(default_example_pdb()))
 heavy = traj.atom_slice(traj.topology.select("not element H"))
 
 # Build the force field and the system
-forcefield = MCPUForceField(heavy, param_set="mcpu08")
+forcefield = MCPUForceField(heavy, param_set="mcpu07")
 system = forcefield.create_system(heavy.topology)
 
 # Temperature is reduced (dimensionless); with the default settings,
@@ -151,7 +151,7 @@ weight, but the effective multiplier applied to the raw H-bond energy is
 **2.7** (`1.35 × RDTHREE_CON`, with `RDTHREE_CON = 2.0`). And a bond between
 residues more than four apart, as in a β-sheet, is also multiplied by the
 sheet factor `hbond_beta_favor`: by default the parameter set's own (from its
-`constants/paramset.json`), else 2, as for mcpu08; legacy MCPU used 3.
+`constants/paramset.json`), else 2, as for mcpu07; legacy MCPU used 3.
 
 `energy_breakdown()` returns both raw and weighted values.
 
@@ -160,8 +160,8 @@ sheet factor `hbond_beta_favor`: by default the parameter set's own (from its
 | Setting | Default |
 |---|---|
 | Legacy outer energy weights | on |
-| H-bond sheet factor (`hbond_beta_favor`) | the set's `paramset.json`, else 2.0 (mcpu08; legacy MCPU: 3.0) |
-| Hard core (`clash_alpha`, `clash_bond_exclusion`) | the set's `paramset.json` (mcpu26: 0.85 and 3), else 0.75 and 0 (mcpu08) |
+| H-bond sheet factor (`hbond_beta_favor`) | the set's `paramset.json`, else 2.0 (mcpu07; legacy MCPU: 3.0) |
+| Hard core (`clash_alpha`, `clash_bond_exclusion`) | the set's `paramset.json` (mcpu26: 0.85 and 3), else 0.75 and 0 (mcpu07) |
 | Rotamer proposal (`rotamer_library`) | `dunbrack2002_sym`, both images of symmetric χ (legacy MCPU's draw: `dunbrack2002`) |
 | Virtual amide H (H-bond-only hydrogens) | on |
 | Periodic boundary conditions | none (open boundary) |
@@ -214,14 +214,14 @@ documentation:
 mcpu version
 mcpu run config.yaml                   # run a JSON/YAML simulation config
 mcpu validate config.yaml              # check a config without running
-mcpu materialize-params --set mcpu08  # decode the bundled tables once
+mcpu materialize-params --set mcpu07  # decode the bundled tables once
 ```
 
 ## Pretrained parameters
 
-Two sets ship: `mcpu08`, the default, and `mcpu26` (`param_set="mcpu26"`),
-mcpu08's energy function with tables re-estimated from PISCES 2026 and fitted
-weights. `pymcpu.params.ensure_params("mcpu08")` resolves a set's fitted
+Two sets ship: `mcpu07`, the default, and `mcpu26` (`param_set="mcpu26"`),
+mcpu07's energy function with tables re-estimated from PISCES 2026 and fitted
+weights. `pymcpu.params.ensure_params("mcpu07")` resolves a set's fitted
 potentials in this order; the first hit wins:
 
 | Priority | Source |
@@ -238,7 +238,7 @@ For multi-rank MPI jobs, decode once before launching so N ranks do not race
 against a shared `$HOME`:
 
 ```bash
-export MCPU_PARAMS_DIR="$(mcpu materialize-params --set mcpu08)"
+export MCPU_PARAMS_DIR="$(mcpu materialize-params --set mcpu07)"
 mpirun -n 32 python my_remd_run.py
 ```
 

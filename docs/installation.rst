@@ -94,7 +94,7 @@ to unpack them at the same moment into your shared home directory:
 
 .. code-block:: bash
 
-   export MCPU_PARAMS_DIR="$(mcpu materialize-params --set mcpu08)"
+   export MCPU_PARAMS_DIR="$(mcpu materialize-params --set mcpu07)"
    mpirun -n 32 python my_remd_run.py
 
 See :doc:`running_remd` for how processes are assigned to replicas.
@@ -224,14 +224,14 @@ random-number state or writes an energy report.
 MCPU parameter lookup
 ---------------------
 
-The MCPU force field uses the parameter set ``mcpu08`` by default, so
+The MCPU force field uses the parameter set ``mcpu07`` by default, so
 ``MCPUForceField(traj)`` needs no ``param_set`` argument. pyMCPU also ships
 ``mcpu26`` (``param_set="mcpu26"``; see "The mcpu26 parameter set" in
 :doc:`api/forcefield`). pyMCPU looks for the set's parameters in this order
 and uses the first match:
 
 1. ``MCPU_PARAMS_DIR``: a directory laid out as the set, with ``constants/``
-   and its table folder (``mcpu_params/`` for mcpu08, ``mcpu26_params/`` for
+   and its table folder (``mcpu_params/`` for mcpu07, ``mcpu26_params/`` for
    mcpu26). It serves whichever set is asked for, so a folder of the other
    set fails
 2. The source tree, when installed from a checkout with ``pip install -e``

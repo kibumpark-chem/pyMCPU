@@ -1,4 +1,4 @@
-#include "pymcpu/forces/mcpu/mcpu08/MuPotential.h"
+#include "pymcpu/forces/mcpu/mcpu07/MuPotential.h"
 #include "pymcpu/State.h"
 #include "pymcpu/Context.h"
 #include "pymcpu/ProposalPatch.h"
@@ -26,7 +26,7 @@
 #include <immintrin.h>
 #endif
 
-namespace mcpu::forces::mcpu08 {
+namespace mcpu::forces::mcpu07 {
 
 namespace {
 
@@ -1317,4 +1317,4 @@ bool mu_for_each_near_pair(const CoordView& cv, const std::vector<int>& atoms,
         return false;
     }
 
-} // namespace mcpu::forces::mcpu08
+} // namespace mcpu::forces::mcpu07

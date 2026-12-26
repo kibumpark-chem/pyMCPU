@@ -94,7 +94,7 @@ def test_each_set_keeps_its_tables_in_a_folder_of_its_own() -> None:
     so a folder of one set (``MCPU_PARAMS_DIR``, ``param_dir``) given for
     another lacks every table the other requires and fails loudly instead of
     loading the wrong tables."""
-    assert _table_folder("mcpu08") == "mcpu_params"
+    assert _table_folder("mcpu07") == "mcpu_params"
     assert _table_folder("mcpu26") == "mcpu26_params"
     for a, b in combinations(SETS, 2):
         assert _table_folder(a) != _table_folder(b), (a, b)
@@ -106,9 +106,9 @@ def test_each_set_keeps_its_tables_in_a_folder_of_its_own() -> None:
 def test_mcpu26_requires_its_manifest() -> None:
     """mcpu26's sheet factor and defaults come from its
     ``constants/paramset.json``: a folder of its tables without it would load
-    with mcpu08's defaults, so the layout requires it. mcpu08 has none."""
+    with mcpu07's defaults, so the layout requires it. mcpu07 has none."""
     assert required_files("mcpu26")["parameter set manifest"] == "constants/paramset.json"
-    assert "constants/paramset.json" not in required_files("mcpu08").values()
+    assert "constants/paramset.json" not in required_files("mcpu07").values()
 
 
 @pytest.mark.parametrize("set_name", SETS)

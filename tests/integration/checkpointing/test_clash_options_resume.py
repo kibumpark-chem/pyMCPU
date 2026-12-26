@@ -4,7 +4,7 @@
 (``forcefield_options``) are part of the energy function, as the sheet factor
 is, so checkpoints record them and a resume with other values is refused. A
 checkpoint written before they were recorded came from a build that used
-mcpu08's (0.75, 0, True). A checkpoint of other options is format version 4,
+mcpu07's (0.75, 0, True). A checkpoint of other options is format version 4,
 which a pyMCPU that cannot check them refuses. The MPI driver's case is in
 ``tests/integration/mpi/test_mpi_checkpointing.py``.
 """
@@ -51,7 +51,7 @@ def test_the_check_compares_the_saved_options_with_the_runs() -> None:
     assert ("written with clash_bond_exclusion 3, clash_start_exemption false, but this run "
             "uses clash_bond_exclusion 0, clash_start_exemption true") in both
     assert "{clash_bond_exclusion: 3, clash_start_exemption: false}" in both
-    # A checkpoint without them counts as mcpu08's.
+    # A checkpoint without them counts as mcpu07's.
     assert "written with clash_alpha 0.75, but this run uses clash_alpha 0.85" in (
         checkpoint_clash_options_error({}, {**LEGACY, "clash_alpha": 0.85}))
     # The engine holds clash_alpha as float32; a dataclass state reads the same.
@@ -86,11 +86,11 @@ def _saved(root: Path) -> dict:
     return load_checkpoint(root / "ck" / "last.chk")
 
 
-def test_a_default_run_records_mcpu08s_options(chignolin_pdb_path: str, tmp_path: Path) -> None:
+def test_a_default_run_records_mcpu07s_options(chignolin_pdb_path: str, tmp_path: Path) -> None:
     _folding(chignolin_pdb_path, tmp_path).run(n_cycles=1)
     saved = _saved(tmp_path)
     assert {key: saved[key] for key in KEYS} == LEGACY
-    assert saved["format_version"] == 2  # the shipped mcpu08 files, mcpu08's options
+    assert saved["format_version"] == 2  # the shipped mcpu07 files, mcpu07's options
 
 
 def test_folding_records_the_options_and_refuses_others(
@@ -115,7 +115,7 @@ def test_folding_records_the_options_and_refuses_others(
     assert _attempted(same) == 4 * 5  # the counters continue from the checkpoint
 
 
-def test_an_old_checkpoint_resumes_with_mcpu08s_options(
+def test_an_old_checkpoint_resumes_with_mcpu07s_options(
     chignolin_pdb_path: str, tmp_path: Path
 ) -> None:
     _folding(chignolin_pdb_path, tmp_path).run(n_cycles=2)
@@ -171,7 +171,7 @@ def test_serial_replica_exchange_refuses_another_core(
                   checkpoint_interval=1, resume=tmp_path / "ck" / "last.chk")
 
 
-def test_the_fingerprint_covers_options_other_than_mcpu08s(engine_spec_factory) -> None:
+def test_the_fingerprint_covers_options_other_than_mcpu07s(engine_spec_factory) -> None:
     def fingerprint(**options) -> str:
         return EngineSession(engine_spec_factory(forcefield_options=options)).fingerprint
 
@@ -180,8 +180,8 @@ def test_the_fingerprint_covers_options_other_than_mcpu08s(engine_spec_factory) 
     assert fingerprint(clash_alpha=0.85) != default
     assert fingerprint(clash_bond_exclusion=3) != default
     assert fingerprint(clash_alpha=0.85) != fingerprint(**HARD)
-    # Without the options, or with mcpu08's, the hash is the one before they existed.
-    assert compute_fingerprint("a.pdb", "mcpu08", 9, clash_options=dict(LEGACY)) == (
-        compute_fingerprint("a.pdb", "mcpu08", 9))
-    assert compute_fingerprint("a.pdb", "mcpu08", 9, clash_options={**LEGACY, "clash_alpha": 0.85}) != (
-        compute_fingerprint("a.pdb", "mcpu08", 9))
+    # Without the options, or with mcpu07's, the hash is the one before they existed.
+    assert compute_fingerprint("a.pdb", "mcpu07", 9, clash_options=dict(LEGACY)) == (
+        compute_fingerprint("a.pdb", "mcpu07", 9))
+    assert compute_fingerprint("a.pdb", "mcpu07", 9, clash_options={**LEGACY, "clash_alpha": 0.85}) != (
+        compute_fingerprint("a.pdb", "mcpu07", 9))

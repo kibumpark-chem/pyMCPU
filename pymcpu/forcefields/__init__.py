@@ -4,7 +4,7 @@ Force fields are alternatives, not layers: each builds and scores its own
 system, and two never appear together. This module is what lets a config file
 name one instead of every call site hard-coding
 :class:`~pymcpu.forcefields.mcpu.MCPUForceField`. pyMCPU ships one, the
-all-atom MCPU force field, registered as ``"mcpu08"`` (alias ``"mcpu"``).
+all-atom MCPU force field, registered as ``"mcpu07"`` (alias ``"mcpu"``).
 
 Deliberately a plain dict rather than entry points or plugin discovery. There
 are few implementations and a handful of call sites; ``include/pymcpu/forces/
@@ -106,10 +106,10 @@ def build_forcefield(
 
 def load_forcefield(
     structure: "str | Path | md.Trajectory",
-    name: str = "mcpu08",
+    name: str = "mcpu07",
     options: Mapping[str, Any] | None = None,
     *,
-    param_set: str = "mcpu08",
+    param_set: str = "mcpu07",
     param_dir: str | Path | None = None,
     compute_dssp: bool = False,
     dssp_coil_state: str = "C",
@@ -139,7 +139,7 @@ def load_forcefield(
         if param_dir is not None:
             merged.setdefault("param_dir", str(param_dir))
     else:
-        if param_dir is not None or param_set != "mcpu08":
+        if param_dir is not None or param_set != "mcpu07":
             raise ValueError(
                 f"param_set/param_dir configure the MCPU force field and do "
                 f"not apply to forcefield {name!r}; remove them (its own "
@@ -158,10 +158,10 @@ def _register_builtins() -> None:
     # `pymcpu/__init__.py` before those are necessarily ready.
     from pymcpu.forcefields.mcpu import MCPUForceField
 
-    # "mcpu08" is the fit tag: it matches forces/mcpu/mcpu08/ and the tag a
+    # "mcpu07" is the fit tag: it matches forces/mcpu/mcpu07/ and the tag a
     # parameter set declares. "mcpu" is kept as an alias because it is the
     # obvious thing to type and the lineage currently has one fit.
-    register_forcefield("mcpu08", MCPUForceField)
+    register_forcefield("mcpu07", MCPUForceField)
     register_forcefield("mcpu", MCPUForceField)
 
 

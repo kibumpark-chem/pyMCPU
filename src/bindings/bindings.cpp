@@ -16,7 +16,7 @@
 #include "pymcpu/Integrator.h"
 
 // Potentials
-#include "pymcpu/forces/mcpu/mcpu08/MuPotential.h"
+#include "pymcpu/forces/mcpu/mcpu07/MuPotential.h"
 #include "pymcpu/forces/mcpu/common/TripletPotential.h"
 #include "pymcpu/forces/mcpu/common/SideChainTripletPotential.h"
 #include "pymcpu/forces/mcpu/common/HydrogenBondPotential.h"
@@ -38,8 +38,8 @@
 
 namespace py = pybind11;
 using namespace mcpu;
-// mcpu08 is the fit tag; see include/pymcpu/forces/README.md.
-namespace m08 = mcpu::forces::mcpu08;
+// mcpu07 is the fit tag; see include/pymcpu/forces/README.md.
+namespace m07 = mcpu::forces::mcpu07;
 
 // The module name MUST be mcpu_core
 PYBIND11_MODULE(mcpu_core, m) {
@@ -530,7 +530,7 @@ PYBIND11_MODULE(mcpu_core, m) {
         .def("clash_first_min_moved", &Context::clash_first_min_moved)
         .def_property_readonly(
             "mu_potential",
-            [](Context& c) -> m08::MuPotential* { return c.mu_potential(); },
+            [](Context& c) -> m07::MuPotential* { return c.mu_potential(); },
             py::return_value_policy::reference_internal,
             "First MuPotential, or None.")
         .def("reset_neighbor_proxy_stats", &Context::reset_neighbor_proxy_stats)
@@ -1263,7 +1263,7 @@ PYBIND11_MODULE(mcpu_core, m) {
     .def("is_enabled", &Potential::isEnabled);
     // The per-atom-pair matrices are reduced to one entry per atom-type pair
     // at construction and not kept.
-    py::class_<m08::MuPotential, Potential, std::shared_ptr<m08::MuPotential>>(m, "MuPotential",
+    py::class_<m07::MuPotential, Potential, std::shared_ptr<m07::MuPotential>>(m, "MuPotential",
         "Pairwise contact/solvation potential between MCPU atom types\n"
         "(energy group 1, default outer weight 0.4).\n\n"
         "Dominates run time. A hard-core overlap returns a sentinel energy\n"
@@ -1271,7 +1271,7 @@ PYBIND11_MODULE(mcpu_core, m) {
         .def(py::init<Eigen::MatrixXf, Eigen::MatrixXf, Eigen::MatrixXf, std::vector<int>, std::vector<int>>(),
              py::arg("energies"), py::arg("dist_sq"), py::arg("hard_core"),
              py::arg("types"), py::arg("to_residue"))
-        .def("cache_necessary_data", &m08::MuPotential::cache_necessary_data,
+        .def("cache_necessary_data", &m07::MuPotential::cache_necessary_data,
              py::arg("topo_contact_mask"), py::arg("topo_clash_mask"), py::arg("coords"),
              py::kw_only(), py::arg("exempt_start_overlaps") = true,
              "Build the pair flags from the topology masks and coords (Å, 3 x n), "
@@ -1281,40 +1281,40 @@ PYBIND11_MODULE(mcpu_core, m) {
              "instead, scoring start_overlap_penalty on top of its contact energy "
              "while it stays under that cutoff.")
         .def_property_readonly(
-            "start_overlap_pairs", &m08::MuPotential::start_overlap_pairs,
+            "start_overlap_pairs", &m07::MuPotential::start_overlap_pairs,
             "Start overlaps cache_necessary_data found, exempt or penalised.")
         .def_property_readonly(
-            "start_overlaps_penalised", &m08::MuPotential::start_overlaps_penalised,
+            "start_overlaps_penalised", &m07::MuPotential::start_overlaps_penalised,
             "True when the start overlaps are penalised rather than exempt.")
         .def_property_readonly(
             "start_overlap_penalty",
-            [](const m08::MuPotential&) { return m08::MuPotential::kStartOverlapPenalty; },
+            [](const m07::MuPotential&) { return m07::MuPotential::kStartOverlapPenalty; },
             "What a penalised start overlap adds to the raw Mu energy while under "
             "its hard-core cutoff (x0.4, the Mu weight, in the total).")
         .def("count_start_overlaps",
-             [](const m08::MuPotential& mu, const Context& context) {
+             [](const m07::MuPotential& mu, const Context& context) {
                  return mu.count_start_overlaps(context.getState());
              },
              py::arg("context"),
              "How many start overlaps are still under their hard-core cutoff in "
              "the context's state (exempt or penalised).")
         .def_property_readonly(
-            "mu_exact_cutoff", &m08::MuPotential::mu_exact_cutoff,
+            "mu_exact_cutoff", &m07::MuPotential::mu_exact_cutoff,
             "Neighbour query cutoff (Å): the largest contact cutoff widened by "
             "the contact list's 0.05 Å near-miss band, or the largest hard-core "
             "cutoff if larger, times 1.0001.")
         .def_property_readonly(
-            "contact_list_rebuilds", &m08::MuPotential::contact_list_rebuilds,
+            "contact_list_rebuilds", &m07::MuPotential::contact_list_rebuilds,
             "Times a state's contact list was rebuilt from its coordinates "
             "(diagnostic; shared by the replicas that share this potential).")
         .def_property_readonly(
-            "clist_fallbacks", &m08::MuPotential::clist_fallbacks,
+            "clist_fallbacks", &m07::MuPotential::clist_fallbacks,
             "Moves the contact list could not follow (a grid cell overflowed, "
             "or a rigid move carried past the list's drift budget); each "
             "accepted one costs an O(N^2) list rebuild (diagnostic; shared "
             "like contact_list_rebuilds).")
         .def("calculate_energy_change",
-             [](const m08::MuPotential& mu, const Context& context,
+             [](const m07::MuPotential& mu, const Context& context,
                 const State& old_state, const State& new_state,
                 const ProposalPatch& patch) {
                  return mu.calculateEnergyChange(
